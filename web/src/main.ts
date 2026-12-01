@@ -156,8 +156,27 @@ const launchSite = new LaunchSiteProc(scene, terrain);
 new PitProc(scene, terrain);
 const crew = new CrewProc(scene, terrain);
 const litter = new RescueLitter(scene);
+const podLauncherOrigin = baseProc.launcherOrigins[0] ?? [LAUNCHER_PRIMARY_COORD.x, LAUNCHER_PRIMARY_COORD.z, 6];
+const LIFE_SUPPORT_IMPACT_OFFSET_M = 32;
+const podImpactPos = (() => {
+  const [lx, lz] = podLauncherOrigin;
+  const ux = lx - RESCUE_SITE.x;
+  const uz = lz - RESCUE_SITE.z;
+  const n = Math.hypot(ux, uz) || 1;
+  return {
+    x: RESCUE_SITE.x + (ux / n) * LIFE_SUPPORT_IMPACT_OFFSET_M,
+    z: RESCUE_SITE.z + (uz / n) * LIFE_SUPPORT_IMPACT_OFFSET_M,
+  };
+})();
 const rescueRocks = rescuePitRockOptions();
-const rocks = new RocksProc(scene, terrain, { extraClusters: rescueRocks.clusters, extraExclusions: rescueRocks.exclusions });
+const podLandingExclusions = [
+  { x: podImpactPos.x, z: podImpactPos.z, r: 16 },
+  { x: (CREW2_RIM_POS.x + podImpactPos.x) * 0.5, z: (CREW2_RIM_POS.z + podImpactPos.z) * 0.5, r: 9 },
+];
+const rocks = new RocksProc(scene, terrain, {
+  extraClusters: rescueRocks.clusters,
+  extraExclusions: [...rescueRocks.exclusions, ...podLandingExclusions],
+});
 // Decorative ground robots (the team rover-new.glb at robot scale, procedurally weathered).
 const decor = new DecorRobots(scene, terrain, {
   avoid: rocks.placements.filter((r) => r.tier !== "small").map((r) => ({ x: r.x, z: r.z, r: Math.max(r.sx, r.sz) })),
@@ -167,7 +186,6 @@ createSkyCraneToggle(() => {
   skyCrane.setVisible(!skyCrane.visible);
   return skyCrane.visible;
 });
-const podLauncherOrigin = baseProc.launcherOrigins[0] ?? [LAUNCHER_PRIMARY_COORD.x, LAUNCHER_PRIMARY_COORD.z, 6];
 const podBallistics = new PodBallistics(scene, terrain, podLauncherOrigin);
 // The pod uses the single white rocket model (cut from model-1) instead of the procedural capsule.
 void models.spawnSingleRocket(1.9).then((rocket) => {
@@ -186,10 +204,7 @@ const u1Flags = { rock: false, rover2: false, stage: new Map<number, number>() }
 let u1Lane = 0;
 const u1Avoid = rocks.placements.filter((r) => r.tier !== "small").map((r) => ({ x: r.x, z: r.z, r: Math.max(r.sx, r.sz) + 1.6 }));
 const LIFE_SUPPORT_FIRE_S = 4;
-const LIFE_SUPPORT_IMPACT_OFFSET_M = 32;
-/** Scene time of the pod touchdown in the current `L1` take (null while it flies). */
-let podLandS: number | null = null;
-/** Takes that start after the `L1` pick-up (scenario 72 + 46 s) show the delivered pod beside the casualty. */
+/** Takes that start after the `L1` landing show the delivered pod beside the casualty. */
 const POD_DELIVERED_AFTER_S = 118;
 /** The casualty is dragged out of the pit from scenario 232 s; later takes no longer show the pod. */
 const POD_DELIVERED_UNTIL_S = 240;
@@ -201,40 +216,26 @@ function restDeliveredPod(): void {
   podBallistics.rest(r.x, terrain.heightAt(r.x, r.z) + rescueSurfaceOffsetAt(r.x, r.z), r.z, r.yaw);
 }
 
-/** Scene `L1`: SALERNO runs to the landed pod, carries it down the pit ramp and sets it beside the casualty. */
+/** Scene `L1`: SALERNO runs to the landed pod and stops beside it (no carry/drag; the scene cuts cleanly after approach). */
 function updatePodRunner(sceneS: number): void {
   const tele = store.podTelemetry;
-  // Only after a launch that found a firing solution (the pod is flying, landed or already held).
   if (!lifeSupportShot || (!podBallistics.profile() && !podBallistics.landed)) return;
-  const st = podRunnerAt(sceneS, podLandS, {
+  const st = podRunnerAt(sceneS, null, {
     start: CREW2_RIM_POS,
     pod: { x: tele.impactX, z: tele.impactZ },
     carry: [CASUALTY_APPROACH.rampTop, CASUALTY_APPROACH.beside],
   });
   const yOff = rescueSurfaceOffsetAt(st.x, st.z);
   crew.place("crew-2", st.x, st.z, st.yaw, st.pose, { yOffset: yOff, run: st.run });
-  if (st.carrying) {
-    // Held at the hip, along the walking direction.
-    const rx = Math.cos(st.yaw) * -0.5;
-    const rz = Math.sin(st.yaw) * 0.5;
-    podBallistics.hold(st.x + rx, terrain.heightAt(st.x, st.z) + yOff + 0.95, st.z + rz, st.yaw);
-  } else if (st.delivered) {
-    restDeliveredPod();
-  }
 }
 
 function fireLifeSupportShot(): void {
   lifeSupportShot = true;
   const [lx, lz, ly] = podLauncherOrigin;
-  const ux = lx - RESCUE_SITE.x;
-  const uz = lz - RESCUE_SITE.z;
-  const n = Math.hypot(ux, uz) || 1;
-  const tx = RESCUE_SITE.x + (ux / n) * LIFE_SUPPORT_IMPACT_OFFSET_M;
-  const tz = RESCUE_SITE.z + (uz / n) * LIFE_SUPPORT_IMPACT_OFFSET_M;
+  const tx = podImpactPos.x;
+  const tz = podImpactPos.z;
   // The pod only lands: nothing comes out of it (no opening animation).
-  const tele = podBallistics.launch(tx, tz, store.env.pressure_pa, store.env.air_temp_k, store.env.wind_ms, store.env.wind_dir_rad, () => {
-    podLandS = sceneDirector.sceneTimeS;
-  });
+  const tele = podBallistics.launch(tx, tz, store.env.pressure_pa, store.env.air_temp_k, store.env.wind_ms, store.env.wind_dir_rad);
   if (!tele) return;
   store.podTelemetry = tele;
   const dir = new THREE.Vector3(tx - lx, 0, tz - lz).normalize().multiplyScalar(Math.SQRT1_2);
@@ -253,7 +254,6 @@ function setWorldLabels(visible: boolean): void {
 
 function resetDemoEffects(): void {
   lifeSupportShot = false;
-  podLandS = null;
   vehicleDust.reset();
   overlayLayer.clear();
   podBallistics.reset();
