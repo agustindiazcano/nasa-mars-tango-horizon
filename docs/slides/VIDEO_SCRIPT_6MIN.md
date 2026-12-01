@@ -2,7 +2,7 @@
 
 Recorded directly from the simulator: open `/?present=1` and press **Record + Play all** in the scenes panel (or **Play all** to preview). Press **C** (or use the **CC Subtitles** checkbox in the panel) to toggle the black-bar English narration subtitles. Left and right arrow keys step between scenes while playing.
 
-The deck plays 20 scenes in `DECK_ORDER` (`web/src/demo/demoScenes.ts`) for **6:20 total** (`380 s`):
+The deck plays 20 scenes in `DECK_ORDER` (`web/src/demo/demoScenes.ts`) for **6:00 total** (`360 s`):
 `C0, P0, S1, S2, A1, U1, G1, S3, H1, V1, T1, S4, L1, S5, T2, S6, S7, Q1, ML1, E1`.
 
 ## Timeline
@@ -21,14 +21,14 @@ The deck plays 20 scenes in `DECK_ORDER` (`web/src/demo/demoScenes.ts`) for **6:
 | 2:54–3:08 | `V1` Voice Mayday & Dispatch | 14 s | Astronaut voice call, coordinates lock, single official `BASE` dispatch and `GUARDIAN` approval | optical |
 | 3:08–3:22 | `T1` Incoming Dust Storm | 14 s | Satellite top view + 3-sol Storm Nowcaster fan chart; walking back switches to `NO-GO` | optical |
 | 3:22–3:40 | `S4` Convoy & Drones | 18 s | `drone-1` and `drone-2` climb to 22 m / 28 m overwatch; `rescue-1` drives 1.7 km along A* route raising dust | optical |
-| 3:40–4:26 | `L1` Life-Support Cannon + SALERNO | 46 s | Ballistic 8 kg pod launch, side-view arc, parachute landing 32 m out, SALERNO sprints, carries pod down pit ramp, connects hoses (O2 22 % → 96 %) | optical |
-| 4:26–4:44 | `S5` Arrival at the Pit | 18 s | `rescue-1` parks at safe rim standoff, lowers ramp, `rescue-bot-1` descends into the pit | optical |
-| 4:44–4:54 | `T2` Inside the Storm | 10 s | First-person helmet view in dense dust; drones grounded; `rescue-1` floodlights | optical |
-| 4:54–5:20 | `S6` Extraction | 26 s | Side-on shot: `rescue-bot-1` hooks suit harness and tows casualty up the ramp while SALERNO boards | optical |
-| 5:20–5:32 | `S7` Safe Return | 12 s | Ramp seals; both astronauts and robot inside pressurized bay; convoy heads back through the storm | optical |
-| 5:32–5:46 | `Q1` Predictive RAG | 14 s | 1,047 chunks, 30 NASA sources, `<2 ms` in-memory search for health, maintenance (FDIR), and weather | optical |
-| 5:46–6:08 | `ML1` 3 Custom ML Models | 22 s | Hydration Prospector (DAN), Storm Nowcaster (REMS), Mineral Vein Detector (DINOv2) over live hydration layer | hydration |
-| 6:08–6:20 | `E1` Closing | 12 s | Starship pad, partner logos, `tangohorizon.vercel.app` | optical |
+| 3:40–4:06 | `L1` Life-Support Cannon + SALERNO | 26 s | Ballistic 8 kg pod launch, continuous follow through parachute landing on a rock-free clearing 32 m out, SALERNO approaches the landed pod, then clean cut | optical |
+| 4:06–4:24 | `S5` Arrival at the Pit | 18 s | `rescue-1` parks at safe rim standoff, lowers ramp, `rescue-bot-1` descends into the pit | optical |
+| 4:24–4:34 | `T2` Inside the Storm | 10 s | First-person helmet view in dense dust; drones grounded; `rescue-1` floodlights | optical |
+| 4:34–5:00 | `S6` Extraction | 26 s | Side-on shot: `rescue-bot-1` hooks suit harness and tows casualty up the ramp while SALERNO boards | optical |
+| 5:00–5:12 | `S7` Safe Return | 12 s | Ramp seals; both astronauts and robot inside pressurized bay; convoy heads back through the storm | optical |
+| 5:12–5:26 | `Q1` Predictive RAG | 14 s | 1,047 chunks, 30 NASA sources, `<2 ms` in-memory search for health, maintenance (FDIR), and weather | optical |
+| 5:26–5:48 | `ML1` 3 Custom ML Models | 22 s | Hydration Prospector (DAN), Storm Nowcaster (REMS), Mineral Vein Detector (DINOv2) over live hydration layer | hydration |
+| 5:48–6:00 | `E1` Closing | 12 s | Starship pad, partner logos, `tangohorizon.vercel.app` | optical |
 
 ## Narration (English — Synced with On-Screen Subtitles)
 
@@ -68,26 +68,26 @@ The deck plays 20 scenes in `DECK_ORDER` (`web/src/demo/demoScenes.ts`) for **6:
 ### `[3:22–3:40]` `S4` · Convoy & Aerial Overwatch
 > "Both drones climb to 22 and 28 meters to cover the pit from a safe 25-meter standoff, streaming aerial overwatch. Below them, rescue-1 crosses 1.7 kilometers of Martian terrain along its A-star route, kicking up dust on its way to the pit."
 
-### `[3:40–4:26]` `L1` · Ballistic Life-Support Cannon + SALERNO
-> "Oxygen falls below 40 percent while rescue-1 is still over two minutes away. BASE fires an 8-kilogram ballistic life-support pod. Our physics solver accounts for gravity, drag, and wind—landing the pod 32 meters away, safely outside the 15-meter keep-out. The parachute opens. In Martian gravity, 8 kilograms weigh only about 3: crewmate SALERNO sprints to the landing zone and lifts the pod. She carries oxygen, a CO2 scrubber, and battery power straight down the pit ramp while suit oxygen drops toward 22 percent. SALERNO connects the pod to the damaged suit—and within seconds, oxygen recovers from 22 percent back to 96 percent."
+### `[3:40–4:06]` `L1` · Ballistic Life-Support Cannon + SALERNO
+> "Oxygen falls below 40 percent while rescue-1 is still over two minutes away. BASE fires an 8-kilogram ballistic life-support pod. Our physics solver accounts for gravity, drag, and wind—guiding the pod to a safe clearing 32 meters away, outside the 15-meter keep-out. The parachute opens for a soft touchdown. Crewmate SALERNO sprints up to the landed pod to stabilize oxygen while rescue-1 closes in."
 
-### `[4:26–4:44]` `S5` · Arrival at the Pit
+### `[4:06–4:24]` `S5` · Arrival at the Pit
 > "With the casualty stabilized, rescue-1 reaches the pit rim at a safe standoff distance and lowers its rear ramp. Tracked extraction robot rescue-bot-1 reverses out of the bay and descends the ramp into the pit on its own."
 
-### `[4:44–4:54]` `T2` · Inside the Storm
+### `[4:24–4:34]` `T2` · Inside the Storm
 > "The dust storm hits full strength. Both drones land automatically as dust exceeds their flight limit. From inside the helmet, visibility drops near zero—only rescue-1's floodlights guide the crew through the dust."
 
-### `[4:54–5:20]` `S6` · Extraction
+### `[4:34–5:00]` `S6` · Extraction
 > "At the bottom of the pit, rescue-bot-1 reaches the injured astronaut and lowers its arm to hook the suit harness. With the harness locked, it tows the casualty smoothly up the ramp toward the pressurized bay as dust opacity climbs. The injured astronaut slides safely inside rescue-1 while SALERNO climbs aboard right beside them."
 
-### `[5:20–5:32]` `S7` · Safe Return
+### `[5:00–5:12]` `S7` · Safe Return
 > "Rear ramp sealed. Both astronauts and the rescue robot are safe inside the pressurized cabin. The convoy departs through the storm for the 1.7-kilometer return to Mars Base Alpha."
 
-### `[5:32–5:46]` `Q1` · Predictive RAG
+### `[5:12–5:26]` `Q1` · Predictive RAG
 > "Behind every alert runs our in-memory search engine: 1,047 chunks from 30 official NASA sources queried in under 2 milliseconds. It powers predictive health, equipment maintenance, and weather warnings—always citing the exact NASA document and page."
 
-### `[5:46–6:08]` `ML1` · Three Custom ML Models
+### `[5:26–5:48]` `ML1` · Three Custom ML Models
 > "We also trained three custom ML models on real Curiosity data: Hydration Prospector maps subsurface water from 1,567 neutron stops and orbital maps. Storm Nowcaster reads REMS pressure tides to forecast dust storms 1 to 3 sols ahead, tested on the Mars Year 34 global storm. And Mineral Vein Detector uses DINOv2 vision to flag ancient-water mineral veins in real rover photos, showing where to drill."
 
-### `[6:08–6:20]` `E1` · Closing
+### `[5:48–6:00]` `E1` · Closing
 > "Real NASA and USGS data, real Martian physics, three custom ML models, fourteen AI agents under verified safety, and full voice control. Tango Horizon: safety, autonomy, and voice to keep humanity alive on Mars. Try it live at tangohorizon.vercel.app."
