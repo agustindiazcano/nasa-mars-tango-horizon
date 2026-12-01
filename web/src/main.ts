@@ -1,4 +1,6 @@
-import { ASTRONAUT_START, BASE_ORIGIN, CREW4_START, fleetStartPos, LAUNCHER_PRIMARY_COORD, READY_TERRAIN, RESCUE_SITE } from "@th/shared";
+import { ASTRONAUT_START, BASE_ORIGIN, CREW4_START, fleetStartPos, LAUNCH_SITE_COORD, LAUNCHER_PRIMARY_COORD, READY_TERRAIN, RESCUE_SITE } from "@th/shared";
+import { drawMapCallouts } from "./hud/mapCallouts";
+import type { MapCalloutGroup } from "./demo/overlays";
 import "./hud/hud.css";
 import { createLoadingOverlay } from "./hud/loadingOverlay";
 import { installHistoricalArchive } from "./hud/historicalArchive";
@@ -775,11 +777,40 @@ overlayLayer.setForecastDrawer((ctx, w, h, t) => {
   drawForecastAnimated(ctx, w, h, buildChartModel(stormForecastData), verdict, t);
 });
 
-overlayLayer.setMapDrawer((ctx) => {
+/** World points of a map callout group (the members that get a ring on the live map). */
+function calloutWorldPoints(g: MapCalloutGroup): { x: number; z: number }[] {
+  const units = (kinds: string[]) => store.fleet.filter((u) => kinds.includes(u.kind));
+  switch (g) {
+    case "base":
+      return [BASE_ORIGIN];
+    case "crew":
+      return store.crew;
+    case "traverse":
+      return [RESCUE_SITE];
+    case "rovers":
+      return units(["rover_crew", "rover_science", "manipulator"]);
+    case "drones":
+      return units(["drone"]);
+    case "rescue":
+      return units(["rescue", "rescue_robot"]);
+    case "launch":
+      return [LAUNCH_SITE_COORD];
+  }
+}
+
+overlayLayer.setMapDrawer((ctx, extra) => {
   const full = opsCanvas.getContext("2d");
   if (!full) return;
   opsMap.draw(full, { fleet: store.fleet, crew: store.crew, astronaut: store.astronaut }, null, agentRoutes());
   ctx.drawImage(opsCanvas, MAP_CROP.x, MAP_CROP.y, MAP_CROP.size, MAP_CROP.size, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  if (!extra) return;
+  const k = ctx.canvas.width / MAP_CROP.size;
+  drawMapCallouts(ctx, extra.callouts, extra.t, (g) =>
+    calloutWorldPoints(g).map((p) => {
+      const px = opsMap.projection.toPx(p.x, p.z);
+      return { x: (px.x - MAP_CROP.x) * k, y: (px.y - MAP_CROP.y) * k };
+    }),
+  );
 });
 
 const sceneDirector = new SceneDirector(rescue, {
