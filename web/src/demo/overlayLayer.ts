@@ -187,6 +187,11 @@ export class OverlayLayer {
     this.root.classList.toggle("no-subtitles", !enabled);
   }
 
+  /** Toggles vertical 9:16 TikTok/Instagram Reel framing on the overlay root. */
+  setReelMode(enabled: boolean): void {
+    this.root.classList.toggle("reel-mode", enabled);
+  }
+
   /** Shows the project logo in a corner while a take or presentation is running. */
   setBrand(visible: boolean): void {
     this.brand.style.display = visible ? "block" : "none";

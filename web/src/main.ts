@@ -86,13 +86,17 @@ const bloomPass = new UnrealBloomPass(
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+let reelModeActive = false;
+function applyViewportSize(): void {
+  const h = window.innerHeight;
+  const w = reelModeActive ? Math.min(window.innerWidth, Math.round((h * 9) / 16)) : window.innerWidth;
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
-  bloomPass.resolution.set(window.innerWidth, window.innerHeight);
-});
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloomPass.resolution.set(w, h);
+}
+window.addEventListener("resize", applyViewportSize);
 
 async function boot(): Promise<void> {
 const store = new MissionStore();
@@ -817,14 +821,16 @@ overlayLayer.setMapDrawer((ctx, extra) => {
 const sceneDirector = new SceneDirector(rescue, {
   onStart: (scene) => {
     resetDemoEffects();
-    if (scene.id !== "L1" && scene.startS >= POD_DELIVERED_AFTER_S && scene.startS < POD_DELIVERED_UNTIL_S) restDeliveredPod();
+    const isPodScene = scene.id === "L1" || scene.id === "R_L1";
+    const isHelmetScene = scene.id === "U1" || scene.id === "R_U1";
+    if (!isPodScene && scene.startS >= POD_DELIVERED_AFTER_S && scene.startS < POD_DELIVERED_UNTIL_S) restDeliveredPod();
     stormFloorTau = scene.stormTau ?? 0;
     if (scene.layer) store.setLayer(scene.layer);
     store.activeScenario = "rescue";
     store.env.storm_source = "Design dust storm (synthetic opacity curve, rescue scenario)";
     store.simScale = 1;
     // The life-support launch is sped up so the take stays short; every other take flies the pod in real time.
-    podBallistics.timeScale = scene.id === "L1" ? 2.2 : 1;
+    podBallistics.timeScale = scene.id === "R_L1" ? 3.2 : scene.id === "L1" ? 2.2 : 1;
     // Floating name tags are hidden in first-person takes and behind the cover and closing slides.
     setWorldLabels(scene.pov !== "1st" && !scene.hideLabels && !scene.overlay?.some((o) => o.kind === "logos"));
     const wantPov = scene.pov ?? "3rd";
@@ -836,7 +842,7 @@ const sceneDirector = new SceneDirector(rescue, {
     u1Flags.uiStep = -1;
     u1Flags.stage.clear();
     u1Lane = u1PickLane(u1Avoid);
-    if (scene.id === "U1") {
+    if (isHelmetScene) {
       u1SavedLang = getLang();
       setLang("en");
       store.setPanel("none");
@@ -870,19 +876,27 @@ onLangChange(() => narrationFeeder.setLines(buildNarration(narrationCtx, (k, p) 
 const scenePanel = new ScenePanel(sceneDirector, {
   setHudVisible: (v) => store.setHudVisible(v),
   setSubtitlesVisible: (v) => overlayLayer.setSubtitlesEnabled(v),
+  setReelMode: (enabled) => {
+    reelModeActive = enabled;
+    document.body.classList.toggle("reel-mode", enabled);
+    overlayLayer.setReelMode(enabled);
+    applyViewportSize();
+  },
   getCanvas: () => canvas,
 });
-// Links: ?present=1 opens the presentation panel, ?autoplay=1 also starts the full presentation once loaded.
+// Links: ?present=1 opens the presentation panel, ?reel=1 turns on 9:16 vertical Reel mode, ?autoplay=1 starts playback.
 {
   const qs = new URLSearchParams(location.search);
-  if (qs.has("present") || qs.has("autoplay")) scenePanel.show();
-  if (qs.has("autoplay")) setTimeout(() => void scenePanel.startPresentation(false), 1500);
+  const wantReel = qs.has("reel");
+  if (wantReel) scenePanel.setReelMode(true);
+  if (qs.has("present") || qs.has("autoplay") || wantReel) scenePanel.show();
+  if (qs.has("autoplay")) setTimeout(() => void scenePanel.startPresentation(false, wantReel), 1500);
 }
 
-/** Scene `U1`: moves the player, the second astronaut, the arm, the drone and the rover as a function of scene time. */
-function runHelmetTour(t: number, playing: boolean): void {
+/** Scene `U1` / `R_U1`: moves the player, the second astronaut, the natural-language voice UI demo, the arm, the drone and the rover. */
+function runHelmetTour(t: number, playing: boolean, isReel = false): void {
   u1Active = true;
-  const w = u1Walker(t, u1Avoid, u1Lane);
+  const w = u1Walker(isReel ? t * 1.4 : t, u1Avoid, u1Lane);
   const lo = laneOffset(u1Lane);
   astronaut.pos.set(w.x, terrain.heightAt(w.x, w.z), w.z);
   astronaut.yaw = w.yaw + Math.PI;
@@ -890,7 +904,9 @@ function runHelmetTour(t: number, playing: boolean): void {
   crew4Scripted = true;
   if (!playing) return;
   // Natural-language voice UI demo: hide HUD -> show HUD -> open Fleet section -> switch to Spanish -> back to English.
-  const uiStep = t < 3.6 ? 0 : t < 5.6 ? 1 : t < 6.4 ? 2 : t < 8.0 ? 3 : t < 10.6 ? 4 : 5;
+  const uiStep = isReel
+    ? t < 1.2 ? 0 : t < 3.4 ? 1 : t < 4.2 ? 2 : t < 5.2 ? 3 : t < 7.0 ? 4 : 5
+    : t < 3.6 ? 0 : t < 5.6 ? 1 : t < 6.4 ? 2 : t < 8.0 ? 3 : t < 10.6 ? 4 : 5;
   if (uiStep !== u1Flags.uiStep) {
     u1Flags.uiStep = uiStep;
     if (uiStep === 0) {
@@ -911,11 +927,13 @@ function runHelmetTour(t: number, playing: boolean): void {
       store.setPanel("none");
     }
   }
-  if (t >= U1_ROCK_ORDER_S && !u1Flags.rock) {
+  const rockOrderS = isReel ? 7.4 : U1_ROCK_ORDER_S;
+  if (t >= rockOrderS && !u1Flags.rock) {
     u1Flags.rock = true;
     fleet.liftOnSample(U1_ROCK_ID);
     fleet.executeArmSkill("sample", U1_ROCK_ID, astronaut.pos, astronaut.yaw);
   }
+  if (isReel) return;
   if (t >= U1_ROVER2_ORDER_S && !u1Flags.rover2) {
     u1Flags.rover2 = true;
     fleet.dispatchTo("rover-2", U1_ROVER2_GOAL.x, U1_ROVER2_GOAL.z, "go_to");
@@ -1300,7 +1318,9 @@ function animate(now: number): void {
       astronaut: astronaut.pos,
     });
   }
-  if (!lifeSupportShot && sceneDirector.activeId === "L1" && sceneDirector.state === "playing" && sceneDirector.sceneTimeS >= LIFE_SUPPORT_FIRE_S) {
+  const isPodActive = sceneDirector.activeId === "L1" || sceneDirector.activeId === "R_L1";
+  const podFireAt = sceneDirector.activeId === "R_L1" ? 2.5 : LIFE_SUPPORT_FIRE_S;
+  if (!lifeSupportShot && isPodActive && sceneDirector.state === "playing" && sceneDirector.sceneTimeS >= podFireAt) {
     fireLifeSupportShot();
   }
   // Scene T2: a second astronaut (crew-4) walks beside SALERNO (crew-2) to rescue-1, 2.4 m to the side, in the storm.
@@ -1321,10 +1341,13 @@ function animate(now: number): void {
     crew.place("crew-4", CREW4_START.x, CREW4_START.z, Math.PI * 0.75, "idle");
     crew4Scripted = false;
   }
-  if (sceneDirector.activeId === "L1" && sceneDirector.state !== "idle") updatePodRunner(sceneDirector.sceneTimeS);
+  if (isPodActive && sceneDirector.state !== "idle") {
+    updatePodRunner(sceneDirector.activeId === "R_L1" ? sceneDirector.sceneTimeS + 5.5 : sceneDirector.sceneTimeS);
+  }
   if (sceneDirector.state === "idle" && !worldLabelsVisible) setWorldLabels(true);
-  if (sceneDirector.activeId === "U1" && sceneDirector.state !== "idle") {
-    runHelmetTour(sceneDirector.sceneTimeS, sceneDirector.state === "playing");
+  const isHelmetActive = sceneDirector.activeId === "U1" || sceneDirector.activeId === "R_U1";
+  if (isHelmetActive && sceneDirector.state !== "idle") {
+    runHelmetTour(sceneDirector.sceneTimeS, sceneDirector.state === "playing", sceneDirector.activeId === "R_U1");
   } else if (u1Active) {
     endHelmetTour();
   }
@@ -1342,10 +1365,11 @@ function animate(now: number): void {
         const tele = store.podTelemetry;
         return lifeSupportShot && tele ? new THREE.Vector3(tele.impactX, terrain.heightAt(tele.impactX, tele.impactZ), tele.impactZ) : rescue.getEntityPosition("pit");
       }
-      if (sceneDirector.activeId === "U1") {
+      if (isHelmetActive) {
         if (id === "u1-gaze") {
           const p = astronaut.pos;
-          const g = u1Gaze(sceneDirector.sceneTimeS, { x: p.x, y: p.y, z: p.z }, (eid) => {
+          const gazeT = sceneDirector.activeId === "R_U1" ? (sceneDirector.sceneTimeS < 7.0 ? sceneDirector.sceneTimeS : 17.5) : sceneDirector.sceneTimeS;
+          const g = u1Gaze(gazeT, { x: p.x, y: p.y, z: p.z }, (eid) => {
             const o = fleet.get(eid)?.object.position ?? (eid === "base" ? rescue.getEntityPosition("base") : eid === "crew-4" ? { x: U1_CREW4.x + laneOffset(u1Lane).x, y: terrain.heightAt(U1_CREW4.x + laneOffset(u1Lane).x, U1_CREW4.z + laneOffset(u1Lane).z), z: U1_CREW4.z + laneOffset(u1Lane).z } : null);
             return o ? { x: o.x, y: o.y, z: o.z } : null;
           });

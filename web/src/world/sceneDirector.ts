@@ -1,6 +1,7 @@
 import { STORM_TAU, STORM_TAU_FULL } from "./stormTau";
 import type { LayerId } from "@th/shared";
 import { DEMO_SCENES, DECK_ORDER, INTRO_S1, INTRO_S2, INTRO_S3, INTRO_S4, RESCUE_DIALOGUE_S5, RESCUE_DIALOGUE_S6, RESCUE_DIALOGUE_S7 } from "../demo/demoScenes";
+import { REEL_SCENES } from "../demo/reelScenes";
 import type { OverlayItem } from "../demo/overlays";
 import { clampAboveTerrain, type Vec3 } from "./cinematicCams";
 import { rescueSideOffset } from "./rescueScenario";
@@ -165,8 +166,8 @@ const CORE_SCENES: readonly SceneDef[] = [
   },
 ];
 
-/** Every scene: the original rescue takes followed by the explained-video scenes. */
-export const SCENES: readonly SceneDef[] = [...CORE_SCENES, ...DEMO_SCENES];
+/** Every scene: the original rescue takes followed by the explained-video scenes and vertical Reel scenes. */
+export const SCENES: readonly SceneDef[] = [...CORE_SCENES, ...DEMO_SCENES, ...REEL_SCENES];
 
 export interface ShotPose {
   pos: Vec3;
