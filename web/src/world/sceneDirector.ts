@@ -217,7 +217,7 @@ export function scenePose(scene: SceneDef, tRel: number, ctx: PoseContext): Shot
     const o = seg.offset ?? { x: 10, y: 6, z: 10 };
     pos = { x: tgt.x + o.x, y: tgt.y + o.y, z: tgt.z + o.z };
   }
-  pos.y = clampAboveTerrain(pos.y, ctx.heightAt(pos.x, pos.z));
+  pos.y = clampAboveTerrain(pos.y, ctx.heightAt(pos.x, pos.z), scene.pov === "1st" ? 1.2 : undefined);
   return { pos, target, segment };
 }
 
@@ -351,7 +351,8 @@ export class SceneDirector {
       this.smoothedTarget = { ...pose.target };
     } else {
       const k = 1 - Math.exp(-SMOOTH_RATE * Math.max(realDt, 0));
-      const kt = 1 - Math.exp(-TARGET_RATE * Math.max(realDt, 0));
+      const targetRate = cur.pov === "1st" ? 2.4 : TARGET_RATE;
+      const kt = 1 - Math.exp(-targetRate * Math.max(realDt, 0));
       const sp = this.smoothedPos as Vec3;
       const st = this.smoothedTarget as Vec3;
       sp.x += (pose.pos.x - sp.x) * k;
@@ -362,7 +363,7 @@ export class SceneDirector {
       st.z += (pose.target.z - st.z) * kt;
     }
     const sp = this.smoothedPos as Vec3;
-    sp.y = clampAboveTerrain(sp.y, ctx.heightAt(sp.x, sp.z));
+    sp.y = clampAboveTerrain(sp.y, ctx.heightAt(sp.x, sp.z), cur.pov === "1st" ? 1.2 : undefined);
     return { pos: { ...sp }, target: { ...(this.smoothedTarget as Vec3) } };
   }
 }

@@ -60,7 +60,8 @@ describe("scenePose", () => {
       for (let t = 0; t <= s.durationS; t += 2.5) {
         const p = scenePose(s, t, { getPos: (id) => sc.getEntityPosition(id), heightAt: () => 10 });
         expect(Number.isFinite(p.pos.x + p.pos.y + p.pos.z)).toBe(true);
-        expect(p.pos.y).toBeGreaterThanOrEqual(12.5 - 1e-9);
+        const minY = s.pov === "1st" ? 11.2 : 12.5;
+        expect(p.pos.y).toBeGreaterThanOrEqual(minY - 1e-9);
       }
     }
   });

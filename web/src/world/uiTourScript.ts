@@ -202,23 +202,17 @@ export const U1_ORDERS: readonly U1Order[] = [
 ];
 
 export const U1_GAZE: readonly GazeKey[] = [
-  // Few, slow head movements: the other astronaut, a glance up, the base, the other astronaut again, then the robots.
+  // Slow, deliberate spacesuit head turns: steady forward view, slow glance to base, then steadily tracks each robot.
   { atS: 0, at: "crew-4" },
-  { atS: 3.2, at: "crew-4" },
-  { atS: 4.8, at: "sky" },
-  { atS: 6.4, at: "sky" },
-  { atS: 8.0, at: "base" },
-  { atS: 10.0, at: "base" },
-  { atS: 11.4, at: "crew-4" },
-  { atS: 12.6, at: "crew-4" },
-  { atS: 14, at: "rover-3" },
-  { atS: 25, at: "rover-3" },
-  { atS: 27, at: "drone-1" },
-  { atS: 31, at: "drone-1" },
-  { atS: 33.5, at: "rover-2" },
-  { atS: 40, at: "rover-2" },
-  { atS: 42.5, at: "rover-3" },
-  { atS: 99, at: "rover-3" },
+  { atS: 5.5, at: "crew-4" },
+  { atS: 9.0, at: "base" },
+  { atS: 12.0, at: "base" },
+  { atS: 15.5, at: "rover-3" },
+  { atS: 22.0, at: "rover-3" },
+  { atS: 26.0, at: "drone-1" },
+  { atS: 29.5, at: "drone-1" },
+  { atS: 33.0, at: "rover-2" },
+  { atS: 99, at: "rover-2" },
 ];
 
 /** World point of the gaze at `t`; `pos` resolves the moving entities and `player` is the walker position. */
