@@ -83,6 +83,15 @@ export interface VitalsItem extends Timed {
 }
 
 /** One order walked through GUARDIAN: stages light up in order and a verdict stamp closes the case. */
+export interface MagiNode {
+  slot: "MODEL 1" | "MODEL 2" | "MODEL 3";
+  model: string;
+  role: string;
+  approve: boolean;
+  /** Seconds after `fromS` when this model's vote locks in. */
+  atS: number;
+}
+
 export interface DecisionItem extends Timed {
   kind: "decision";
   kicker: string;
@@ -97,7 +106,19 @@ export interface DecisionItem extends Timed {
     result: "pass" | "fail" | "vote";
     votes?: { model: string; approve: boolean }[];
   }[];
+  /** Optional MAGI-style triangular 3-model consensus board with central orchestrator and backup callout. */
+  magi?: {
+    orchestrator: string;
+    backup: string;
+    nodes: [MagiNode, MagiNode, MagiNode];
+  };
   verdict: { atS: number; text: string; level: "allow" | "ask" | "deny" };
+}
+
+/** Cinema-style narration subtitle with a dark background bar, synced to the spoken script. */
+export interface SubtitleItem extends Timed {
+  kind: "subtitle";
+  text: string;
 }
 
 /** Grid of capability chips that appear one after another. */
@@ -244,7 +265,7 @@ export interface GlowItem extends Timed {
   side?: "left" | "right" | "above" | "below";
 }
 
-export type OverlayItem = ForecastItem | ArcItem | MapItem | LogosItem | GlowItem | CardItem | FlowItem | VoiceItem | CoordsItem | LowerItem | VitalsItem | DecisionItem | GridItem | GraphItem | ImageItem | VisorItem;
+export type OverlayItem = ForecastItem | ArcItem | MapItem | LogosItem | GlowItem | CardItem | FlowItem | VoiceItem | CoordsItem | LowerItem | VitalsItem | DecisionItem | GridItem | GraphItem | ImageItem | VisorItem | SubtitleItem;
 
 /** Items visible at `tRel` seconds after the scene start. */
 export function overlaysActiveAt(items: readonly OverlayItem[], tRel: number): OverlayItem[] {

@@ -6,6 +6,8 @@ import "./scenePanel.css";
 export interface ScenePanelOptions {
   /** Shows or hides the tactical HUD (used for clean takes). */
   setHudVisible(visible: boolean): void;
+  /** Shows or hides the cinema narration subtitles (`CC` toggle). */
+  setSubtitlesVisible?(visible: boolean): void;
   /** The 3D canvas, used as a fallback source when tab recording is not available. */
   getCanvas?(): HTMLCanvasElement | null;
 }
@@ -24,6 +26,7 @@ export class ScenePanel {
   private root: HTMLElement;
   private open = false;
   private hideHud = true;
+  private showSubtitles = true;
   private lastHudWanted = true;
   private lastKey = "";
   private recorder: PresentationRecorder;
@@ -61,6 +64,15 @@ export class ScenePanel {
             this.update();
           }
         }
+        return;
+      }
+      if (e.code === "KeyC" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+        const el = e.target as HTMLElement | null;
+        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+        this.showSubtitles = !this.showSubtitles;
+        this.opts.setSubtitlesVisible?.(this.showSubtitles);
+        this.lastKey = "";
+        this.update();
         return;
       }
       if (e.code !== "KeyP" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -145,7 +157,10 @@ export class ScenePanel {
     else if (act === "restart") d.restart();
     else if (act === "stop" || act === "exit") this.exit();
     else if (act === "hidehud") this.hideHud = !this.hideHud;
-    else if (act === "present") void this.startPresentation(false);
+    else if (act === "subtitles") {
+      this.showSubtitles = !this.showSubtitles;
+      this.opts.setSubtitlesVisible?.(this.showSubtitles);
+    } else if (act === "present") void this.startPresentation(false);
     else if (act === "present-rec") void this.startPresentation(true);
     else if (act === "rec") {
       if (this.recorder.recording) void this.finishRecording();
@@ -185,7 +200,7 @@ export class ScenePanel {
     const timeS = Math.floor(d.sceneTimeS);
     const toastOn = performance.now() < this.toastUntil;
     const rec = this.recorder.recording;
-    const key = [this.open, d.state, d.activeId, timeS, this.hideHud, rec, rec ? Math.floor(this.recorder.elapsedS) : 0, toastOn ? this.toast : ""].join("|");
+    const key = [this.open, d.state, d.activeId, timeS, this.hideHud, this.showSubtitles, rec, rec ? Math.floor(this.recorder.elapsedS) : 0, toastOn ? this.toast : ""].join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
 
@@ -236,6 +251,7 @@ export class ScenePanel {
         <a class="scene-btn scene-link" href="models.html" target="_blank" rel="noopener">${t("scene.model_lab")}</a>
       </div>
       <label class="scene-check"><input type="checkbox" data-scene-act="hidehud" ${this.hideHud ? "checked" : ""}/> ${t("scene.hide_hud")}</label>
+      <label class="scene-check"><input type="checkbox" data-scene-act="subtitles" ${this.showSubtitles ? "checked" : ""}/> CC Subtitles (EN · key C)</label>
       <div class="scene-hint">${t("scene.hint")}</div>${toastHtml}`;
   }
 }

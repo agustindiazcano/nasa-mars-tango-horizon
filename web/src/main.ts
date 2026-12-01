@@ -861,7 +861,11 @@ const narrationCtx: NarrationCtx = {
 };
 const narrationFeeder = new NarrationFeeder(buildNarration(narrationCtx, (k, p) => t(k, p)), agentChat);
 onLangChange(() => narrationFeeder.setLines(buildNarration(narrationCtx, (k, p) => t(k, p))));
-const scenePanel = new ScenePanel(sceneDirector, { setHudVisible: (v) => store.setHudVisible(v), getCanvas: () => canvas });
+const scenePanel = new ScenePanel(sceneDirector, {
+  setHudVisible: (v) => store.setHudVisible(v),
+  setSubtitlesVisible: (v) => overlayLayer.setSubtitlesEnabled(v),
+  getCanvas: () => canvas,
+});
 // Links: ?present=1 opens the presentation panel, ?autoplay=1 also starts the full presentation once loaded.
 {
   const qs = new URLSearchParams(location.search);
