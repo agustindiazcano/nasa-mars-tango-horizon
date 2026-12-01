@@ -319,10 +319,11 @@ const HEALTH: OverlayItem[] = [
     toS: 35,
     title: "ASTRONAUT · SUIT LEAK",
     keys: [
-      { atS: 6, o2Pct: 96, pao2Kpa: 13.1, co2Pa: 150, batteryWh: 800 },
-      { atS: 16, o2Pct: 70, pao2Kpa: 11.8, co2Pa: 300, batteryWh: 790 },
-      { atS: 24, o2Pct: 44, pao2Kpa: 9.0, co2Pa: 540, batteryWh: 785 },
-      { atS: 33, o2Pct: 27, pao2Kpa: 7.7, co2Pa: 700, batteryWh: 780 },
+      // Continues the fall take S3 (ends at 76 %) and hands over to the pod launch L1 (starts at 41 %).
+      { atS: 6, o2Pct: 76, pao2Kpa: 11.6, co2Pa: 260, batteryWh: 796 },
+      { atS: 16, o2Pct: 63, pao2Kpa: 10.6, co2Pa: 360, batteryWh: 792 },
+      { atS: 24, o2Pct: 52, pao2Kpa: 9.8, co2Pa: 450, batteryWh: 788 },
+      { atS: 33, o2Pct: 43, pao2Kpa: 9.3, co2Pa: 510, batteryWh: 784 },
     ],
     events: [
       { atS: 12, text: "Early Warning Score 1: pressure trend" },
