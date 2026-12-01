@@ -382,7 +382,7 @@ const HEALTH: OverlayItem[] = [
   { id: "h-alarm", kind: "lower", level: "alert", fromS: 15.0, toS: 21.6, title: "ALARM: astronaut in danger", detail: "Pressure and SpO2 falling, hypoxia in about 9 minutes. BASE notified." },
   { id: "h-agent", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 15.2, toS: 21.6, text: "Alarm raised: pressure and SpO2 are falling, hypoxia in about 9 minutes. Notifying BASE (NASA-STD-3001 limit exceeded)." },
   ...subs("h1", [
-    [0.4, 7.2, "SUIT.HEALTH does not wait for a crisis. It tracks oxygen, CO2, heart rate, and blood-flow strain against each astronaut's personal baseline."],
+    [0.4, 7.2, "SUIT.HEALTH monitors every astronaut's vital signs in real time—tracking oxygen, CO2, heart rate, and blood-flow strain against each personal baseline."],
     [7.2, 14.8, "As oxygen drops, it computes minutes to breach and raises the Early Warning Score from 1 to 3, citing the exact NASA-STD-3001 limit."],
     [14.8, 21.6, "The alarm triggers and alerts BASE—always as decision support for the crew, never as a medical diagnosis."],
   ]),

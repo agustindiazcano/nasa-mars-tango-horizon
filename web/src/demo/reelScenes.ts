@@ -149,8 +149,8 @@ export const REEL_SCENES: readonly SceneDef[] = [
         ],
       },
       ...subs("rs3", [
-        [0.3, 5.0, "Live emergency: an astronaut slips into a 4-meter crater pit and breaches their suit."],
-        [5.0, 9.8, "Sensors fire an instant alert and BASE launches an autonomous rescue."],
+        [0.3, 5.0, "Our health agent monitors every astronaut's vital signs in real time. Suddenly, a crew member falls into a 4-meter pit."],
+        [5.0, 9.8, "It detects the suit breach and falling oxygen instantly, alerting BASE to launch an autonomous rescue."],
       ]),
     ],
   },
