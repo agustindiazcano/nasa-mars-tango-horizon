@@ -3,6 +3,7 @@ import type { LayerId } from "@th/shared";
 import { DEMO_SCENES, DECK_ORDER, INTRO_S1, INTRO_S2, INTRO_S3, INTRO_S4, RESCUE_DIALOGUE_S5, RESCUE_DIALOGUE_S6, RESCUE_DIALOGUE_S7 } from "../demo/demoScenes";
 import type { OverlayItem } from "../demo/overlays";
 import { clampAboveTerrain, type Vec3 } from "./cinematicCams";
+import { rescueSideOffset } from "./rescueScenario";
 
 /**
  * Scene director for recorded takes. A scene seeks the deterministic rescue scenario to a start time,
@@ -130,11 +131,13 @@ const CORE_SCENES: readonly SceneDef[] = [
     stormTau: STORM_TAU,
     startS: 204,
     durationS: 22,
+    hideLabels: true,
     segments: [
       { fromS: 0, kind: "follow", target: "rescue-1", offset: { x: 12, y: 2.5, z: 8 }, lookAboveM: 1.5 },
       // The robot reverses out of the bay (132-137) and starts down the pit ramp.
       { fromS: 7, kind: "follow", target: "rescue-bot-1", offset: { x: 9, y: 3, z: 9 }, lookAboveM: 0.6 },
-      { fromS: 14, kind: "aerial", target: "pit", offset: { x: 10, y: 9, z: 10 }, lookAboveM: -2 },
+      // Side-on, perpendicular to the pit ramp: the robot drives down to the casualty.
+      { fromS: 14, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(11, 4.5, -1), lookAboveM: 0 },
     ],
     overlay: RESCUE_DIALOGUE_S5,
   },
@@ -144,11 +147,12 @@ const CORE_SCENES: readonly SceneDef[] = [
     startS: 222,
     stormTau: STORM_TAU_FULL,
     durationS: 30,
+    hideLabels: true,
     segments: [
       // At the ramp bottom: arm reaches, hooks the harness (142-152).
       { fromS: 0, kind: "orbit", target: "crew-3", radius: 6.5, height: 2.6, speed: 0.3, lookAboveM: 0.4 },
-      // Drag up the ramp (152-168): side-on to the travel direction, storm behind.
-      { fromS: 10, kind: "follow", target: "rescue-bot-1", offset: { x: 7, y: 3.5, z: -7 }, lookAboveM: 0.5 },
+      // Drag up the ramp (232-248): side-on, perpendicular to the pit ramp axis, robot and casualty in one frame.
+      { fromS: 10, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(9, 5, -1), lookAboveM: 0 },
       { fromS: 22, kind: "aerial", target: "rescue-1", offset: { x: 12, y: 5, z: -12 }, lookAboveM: 1 },
     ],
     overlay: RESCUE_DIALOGUE_S6,

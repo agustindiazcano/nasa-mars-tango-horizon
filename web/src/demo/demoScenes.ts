@@ -567,7 +567,6 @@ const LIFE_SUPPORT_FLOW: OverlayItem[] = [
 /** Rescue dialogue in the extraction scenes, so the conversation stays readable while the robot works. */
 export const RESCUE_DIALOGUE_S5: OverlayItem[] = [
   { id: "s5-l1", kind: "lower", icon: "rescue", fromS: 0.5, toS: 7.5, title: "rescue-1 arrives at the pit", detail: "Parks at the safe distance from the rim and opens its rear ramp" },
-  TOWING_IMAGE("s5-img", 8, 22),
   { id: "s5-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 6.5, toS: 16, text: "rescue-1 stopped at the keep-out distance from the pit rim. Ramp open." },
   { id: "s5-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 8.5, toS: 20, text: "Reversing out of the rear bay and driving to the pit rim." },
   { id: "s5-bot2", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 13.5, toS: 22, text: "Descending the access ramp into the pit." },
@@ -575,7 +574,6 @@ export const RESCUE_DIALOGUE_S5: OverlayItem[] = [
 
 export const RESCUE_DIALOGUE_S6: OverlayItem[] = [
   { id: "s6-l1", kind: "lower", icon: "rescue", fromS: 0.3, toS: 10, title: "rescue-bot-1 at the casualty", detail: "The arm lowers to the harness straps; hook, winch, then drag" },
-  TOWING_IMAGE("s6-img", 2, 30),
   { id: "s6-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 3.5, toS: 12, text: "Reached the astronaut. Grabbing the suit harness." },
   { id: "s6-bot2", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 7, toS: 17, text: "Harness hooked. Arm raised for the drag." },
   { id: "s6-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 11, toS: 24, text: "Dragging the astronaut up the ramp to rescue-1. Dust opacity is rising." },
@@ -693,10 +691,9 @@ const STORM_ALERT: OverlayItem[] = [
 
 /** In the storm: the helmet view of the astronaut who walks to the rescue vehicle. */
 const STORM_HELMET: OverlayItem[] = [
-  { id: "t2-visor", kind: "visor", fromS: 0, toS: 9, label: "" },
-  { id: "t2-lower", kind: "lower", icon: "storm", level: "alert", fromS: 0.5, toS: 17.5, title: "DUST STORM AT FULL STRENGTH", detail: "Drones grounded. Floodlights on at rescue-1." },
-  { id: "t2-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · HELMET", fromS: 1, toS: 9, text: "Visibility is very low. Walking to rescue-1 by its floodlights, with the second astronaut beside me." },
-  { id: "t2-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 9.5, toS: 17.5, text: "Towing the astronaut to the bay. Wind and dust are rising." },
+  { id: "t2-visor", kind: "visor", fromS: 0, toS: 12, label: "" },
+  { id: "t2-lower", kind: "lower", icon: "storm", level: "alert", fromS: 0.5, toS: 11.5, title: "DUST STORM AT FULL STRENGTH", detail: "Drones grounded. Floodlights on at rescue-1." },
+  { id: "t2-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · HELMET", fromS: 1, toS: 11.5, text: "Visibility is very low. Walking to rescue-1 by its floodlights, with the second astronaut beside me." },
 ];
 
 const mlCard = (id: string, n: number, title: string, subtitle: string, bullets: string[], note: string, icon: string, bulletIcons: string[]): OverlayItem[] => [
@@ -1010,11 +1007,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     pov: "1st",
     startS: 226,
     stormTau: STORM_TAU_FULL,
-    durationS: 18,
+    durationS: 12,
     segments: [
-      // Helmet view looking at rescue-1, then a side view of the astronaut and the robot towing the casualty.
+      // Helmet view looking at rescue-1 only: the towing itself is filmed side-on in S6.
       { fromS: 0, kind: "aerial", target: "crew-2", offset: { x: 0, y: 1.6, z: 0 }, lookAt: "rescue-1", lookAboveM: 1.2 },
-      { fromS: 9, kind: "follow", target: ["crew-2", "rescue-bot-1"], offset: { x: 9, y: 3, z: 9 }, lookAboveM: 1 },
     ],
     overlay: STORM_HELMET,
   },
@@ -1032,7 +1028,8 @@ export const DEMO_SCENES: readonly SceneDef[] = [
 /**
  * Scenes of the explained video in play order; the older takes stay selectable one by one. Left out because they
  * repeat another take: `F1` (capabilities, merged into `K1`), `O1` (map, shown in `S2`), `R1` (rescue summary, the
- * rescue itself is shown), `L0` (pod decision, shown in `G1` and `L1`) and `M1`-`M3` (models, shown together in `ML1`).
+ * rescue itself is shown), `L0` (pod decision, shown in `G1` and `L1`) and `M1`-`M3` (models, shown together in `ML1`). `T2` keeps only
+ * the helmet view and plays before `S6`, which films the towing side-on.
  */
 export const DECK_ORDER: readonly string[] = [
   // Opening
@@ -1042,7 +1039,7 @@ export const DECK_ORDER: readonly string[] = [
   // The AI team, direct control and voice orders
   "A1", "U1", "W1", "G1",
   // The rescue, from the accident to the extraction
-  "S3", "H1", "V1", "T1", "S4", "L1", "T2", "S5", "S6", "S7",
+  "S3", "H1", "V1", "T1", "S4", "L1", "S5", "T2", "S6", "S7",
   // Models and standards, then the close
   "Q1", "ML1", "E1",
 ];
