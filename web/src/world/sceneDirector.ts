@@ -60,6 +60,8 @@ export interface SceneDef {
   showHud?: boolean;
   /** First-person helmet view: the astronaut's own body is hidden and the camera sits at head height. */
   pov?: "1st";
+  /** Hides the floating name tags (crew, robots, sites) so they do not cover the subjects of the take. */
+  hideLabels?: boolean;
   /** Minimum dust opacity shown in the scene: once the storm has started, every later scene keeps a storm. */
   stormTau?: number;
 }

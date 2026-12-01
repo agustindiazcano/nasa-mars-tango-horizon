@@ -202,6 +202,33 @@ function pitchAtS(sAlong: number): number {
   return Math.atan2(surfaceOffsetAt(back.x, back.z) - surfaceOffsetAt(ahead.x, ahead.z), 1.8);
 }
 
+/** Height above the terrain of the pit floor, the pit ramp or the bay ramp (for scripted walkers outside the scenario). */
+export const rescueSurfaceOffsetAt = surfaceOffsetAt;
+
+/** Where SALERNO (`crew-2`) waits at the pit rim while the casualty lies in the pit. */
+export const CREW2_RIM_POS: Readonly<{ x: number; z: number }> = CREW2_RIM;
+
+/**
+ * Walk from the top of the pit ramp down to the casualty: the ramp top, then a point beside his shoulder on the pit
+ * floor, and the spot where a delivered life-support pod rests next to him.
+ */
+export function casualtyApproach(): { rampTop: { x: number; z: number }; beside: { x: number; z: number }; podRest: { x: number; z: number; yaw: number } } {
+  const lat = { x: -toBase.z, z: toBase.x };
+  const side = (sAlong: number, m: number) => {
+    const a = axisPoint(sAlong);
+    return { x: a.x + lat.x * m, z: a.z + lat.z * m };
+  };
+  return { rampTop: side(S_RIM_TOP + 1.5, 0.6), beside: side(S_CAS + 1.3, 0.75), podRest: { ...side(S_CAS + 0.2, -1.05), yaw: YAW_TO_BASE } };
+}
+
+/**
+ * Camera offset (world frame) that looks at the rescue side-on: perpendicular to the pit ramp axis, the line along
+ * which the robot drives down to the casualty and drags him up to rescue-1.
+ */
+export function rescueSideOffset(distM: number, heightM: number, side: 1 | -1 = 1): { x: number; y: number; z: number } {
+  return { x: -toBase.z * distM * side, y: heightM, z: toBase.x * distM * side };
+}
+
 const YAW_TO_BASE = yawOf(toBase.x, toBase.z);
 const THETA_BASE = Math.atan2(toBase.z, toBase.x);
 const ORBIT_OMEGA = 0.03;

@@ -281,7 +281,7 @@ export class CrewProc {
     z: number,
     yaw: number,
     pose: CrewPose,
-    opts: { yOffset?: number; visible?: boolean; pitch?: number; roll?: number } = {},
+    opts: { yOffset?: number; visible?: boolean; pitch?: number; roll?: number; run?: boolean } = {},
   ): void {
     const m = this.members.get(id);
     if (!m) return;
@@ -294,7 +294,7 @@ export class CrewProc {
     m.group.position.set(x, this.terrain.heightAt(x, z) + m.yOffset, z);
     m.group.rotation.order = "YXZ";
     m.group.rotation.set(opts.pitch ?? 0, yaw, opts.roll ?? 0);
-    if (m.anim) m.anim.request(pose === "hidden" ? "idle" : pose, { instant: !wasVisible });
+    if (m.anim) m.anim.request(pose === "hidden" ? "idle" : pose === "walk" && opts.run ? "run" : pose, { instant: !wasVisible });
     this.applyPose(m, 0);
   }
 

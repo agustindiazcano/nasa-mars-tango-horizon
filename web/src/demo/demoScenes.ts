@@ -1,5 +1,6 @@
 import type { SceneDef } from "../world/sceneDirector";
 import { STORM_TAU, STORM_TAU_FULL } from "../world/stormTau";
+import { rescueSideOffset } from "../world/rescueScenario";
 import type { OverlayItem } from "./overlays";
 
 /**
@@ -255,8 +256,9 @@ const VOICE_RESCUE: OverlayItem[] = [
 ];
 
 /**
- * The launch take is short: the pod flies about 2.2 times faster than real time (34 s become about 15 s), a side-view
- * animation shows the arc, and the vitals and events follow the shortened flight (launch 4, canopy 16.3, landing 19.5).
+ * The launch take: the pod flies about 2.2 times faster than real time (34 s become about 15 s), a side-view animation
+ * shows the arc, then SALERNO runs to the landing point, carries the pod down the pit ramp and connects it to the
+ * casualty (schedule in `world/podPickup.ts`: run 9 s, pick-up about 21 s, set down 39 s, connected 41 s).
  */
 const LIFE_SUPPORT: OverlayItem[] = [
   { id: "l-armed", kind: "lower", icon: "cannon", fromS: 0.5, toS: 6, title: "Life-support cannon armed", detail: "6 m tube, 90 m/s maximum, 45° elevation" },
@@ -266,29 +268,39 @@ const LIFE_SUPPORT: OverlayItem[] = [
     id: "l-arc",
     kind: "arc",
     fromS: 0.5,
-    toS: 25.5,
+    toS: 13,
     kicker: "LIFE-SUPPORT LAUNCH · SIDE VIEW",
     title: "From the launcher to the astronaut",
     caption: "Ballistic arc from the cannon, parachute opening and touchdown outside the 15 m keep-out (sped up, not to scale)",
   },
+  { id: "l-run", kind: "lower", icon: "astronaut", fromS: 13.5, toS: 20.5, title: "SALERNO runs to the landing point", detail: "The pod comes down 32 m from the casualty, outside the 15 m keep-out" },
+  { id: "l-salerno", kind: "voice", who: "crew", speaker: "SALERNO · VOICE", fromS: 10, toS: 18, text: "I see the canopy. Running to the pod." },
+  { id: "l-pick", kind: "lower", icon: "pod", fromS: 21, toS: 31, title: "Pod picked up", detail: "8 kg on Mars weigh about 3 kg: one astronaut carries it" },
+  { id: "l-carry", kind: "voice", who: "crew", speaker: "SALERNO · VOICE", fromS: 23, toS: 32, text: "Pod in hand. Carrying it down the ramp to the casualty." },
+  { id: "l-connect", kind: "lower", icon: "heart", fromS: 39.5, toS: 45.5, title: "Life support connected", detail: "Oxygen, CO2 scrubber and battery feed the damaged suit until rescue-1 arrives" },
+  { id: "l-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 41.5, toS: 45.8, text: "Pod connected. Pressure and CO2 are recovering." },
   {
     id: "l-vitals",
     kind: "vitals",
     fromS: 0.5,
-    toS: 25.5,
+    toS: 45.5,
     title: "ASTRONAUT · LIFE SUPPORT",
     keys: [
       { atS: 0.5, o2Pct: 41, pao2Kpa: 9.2, co2Pa: 520, batteryWh: 640 },
-      { atS: 16.3, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
-      { atS: 19.5, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
-      { atS: 24.5, o2Pct: 96, pao2Kpa: 13.2, co2Pa: 150, batteryWh: 810 },
+      { atS: 16.3, o2Pct: 30, pao2Kpa: 8.2, co2Pa: 610, batteryWh: 625 },
+      { atS: 39, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
+      { atS: 41, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
+      { atS: 44.5, o2Pct: 96, pao2Kpa: 13.2, co2Pa: 150, batteryWh: 810 },
     ],
     events: [
       { atS: 4, text: "Pod launched, flight about 34 s (sped up)" },
+      { atS: 9, text: "SALERNO running to the landing point" },
       { atS: 16.3, text: "Parachute deployed" },
       { atS: 19.5, text: "Pod landed 32 m from the crew" },
-      { atS: 21.5, text: "Life-support pod supplies connected to the suit" },
-      { atS: 24.5, text: "Pressure and CO2 restored" },
+      { atS: 21.5, text: "Pod picked up" },
+      { atS: 39, text: "Pod set down beside the casualty" },
+      { atS: 41, text: "Life-support pod supplies connected to the suit" },
+      { atS: 44.5, text: "Pressure and CO2 restored" },
     ],
   },
 ];
@@ -916,11 +928,17 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.l1",
     stormTau: STORM_TAU,
     startS: 72,
-    durationS: 26,
+    durationS: 46,
+    hideLabels: true,
     segments: [
       { fromS: 0, kind: "aerial", target: "launcher-1", offset: { x: -12, y: 5, z: 16 }, lookAboveM: 3 },
       { fromS: 4.4, kind: "follow", target: "pod", offset: { x: 30, y: 10, z: 26 }, lookAboveM: 0 },
-      { fromS: 16, kind: "aerial", target: "pod", offset: { x: 9, y: 4, z: 10 }, lookAboveM: 1 },
+      // Side view of the landing point: the canopy comes down while SALERNO runs to it.
+      { fromS: 13, kind: "aerial", target: ["pod-target", "pod-runner"], offset: rescueSideOffset(24, 12, -1), lookAboveM: 2 },
+      // Pick-up and carry, side-on.
+      { fromS: 22, kind: "follow", target: "pod-runner", offset: rescueSideOffset(10, 5, -1), lookAboveM: 0.8 },
+      // Down at the casualty: the pod set beside him and connected.
+      { fromS: 35, kind: "aerial", target: "crew-3", offset: rescueSideOffset(7, 6, -1), lookAboveM: 0.2 },
     ],
     overlay: LIFE_SUPPORT,
   },
