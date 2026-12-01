@@ -189,17 +189,17 @@ const ARCHITECTURE: OverlayItem[] = [
     kind: "lower",
     fromS: 10.2,
     toS: 17.6,
-    title: "Backup chain: Vertex AI → AI Studio → Meta Muse → offline engine",
-    detail: "If every cloud model is unreachable, the offline rule engine still answers.",
+    title: "Demo: Google & Meta cloud failover · Real Mars mission: local on-base models",
+    detail: "Cloud models illustrate the architecture here; on Mars it runs on local base servers plus an offline rule engine.",
   },
   ...subs("a1", [
     [0.4, 6.2, "Fourteen AI agents and six tool servers run the whole base. Crew voice hits a fast suit agent—with local emergency commands in under 5 milliseconds."],
     [6.2, 12.2, "Complex orders escalate to the BASE orchestrator, which delegates to health, routes, weather, maintenance, and one planner per robot."],
-    [12.2, 17.6, "Cloud models fail over automatically across Vertex AI, AI Studio, and Meta Muse—backed by an offline rule engine if every cloud drops."],
+    [12.2, 17.6, "We use Google and Meta cloud models here as an example—on a real Mars mission, this same architecture runs on local on-base models plus an offline rule engine."],
   ]),
 ];
 
-const MAGI_BACKUP = "BACKUP: AI Studio · Meta Muse · Offline Rule Engine";
+const MAGI_BACKUP = "BACKUP: AI Studio · Meta Muse · Offline Rule Engine (Local on Mars)";
 
 const DECISIONS: OverlayItem[] = [
   {
@@ -211,8 +211,8 @@ const DECISIONS: OverlayItem[] = [
     title: "All three models agree: execute",
     order: "Launch the life-support pod to 32 m from the astronaut",
     stages: [
-      { atS: 1.5, name: "Hard safety limits", detail: "Impact outside the 15 m crew keep-out (and 2 m arm limit)", result: "pass" },
-      { atS: 3.5, name: "AI safety judge", detail: "Matches crew intent, no untrusted instructions", result: "pass" },
+      { atS: 1.5, name: "Crew integrity limits", detail: "Protects astronaut safety: impact outside 15 m keep-out and 2 m arm limit", result: "pass" },
+      { atS: 3.5, name: "AI safety judge", detail: "Blocks prompt injection and jailbreak attempts; matches crew intent", result: "pass" },
       { atS: 5.8, name: "3-model triangle vote", detail: "Critical action: three independent models decide around the orchestrator", result: "vote", votes: [{ model: "Model 1: Gemini Carbon", approve: true }, { model: "Model 2: Gemini Argon", approve: true }, { model: "Model 3: Muse Wonder", approve: true }] },
     ],
     magi: {
@@ -235,8 +235,8 @@ const DECISIONS: OverlayItem[] = [
     title: "One confident dissent hands control to a human",
     order: "Send the rescue robot right beside the injured crew member",
     stages: [
-      { atS: 1.5, name: "Hard safety limits", detail: "Slope within the 20 degree limit, keep-outs respected", result: "pass" },
-      { atS: 3.5, name: "AI safety judge", detail: "Consistent with the rescue mission", result: "pass" },
+      { atS: 1.5, name: "Crew integrity limits", detail: "Slope within the 20 degree limit, astronaut keep-outs respected", result: "pass" },
+      { atS: 3.5, name: "AI safety judge", detail: "No prompt injection or jailbreak; consistent with rescue mission", result: "pass" },
       { atS: 5.8, name: "3-model triangle vote", detail: "Safety override: one high-confidence reject (0.85+) stops and escalates", result: "vote", votes: [{ model: "Model 1: Gemini Carbon", approve: true }, { model: "Model 2: Gemini Argon", approve: true }, { model: "Model 3: Muse Wonder", approve: false }] },
     ],
     magi: {
@@ -251,10 +251,10 @@ const DECISIONS: OverlayItem[] = [
     verdict: { atS: 9.8, text: "ASK HUMAN", level: "ask" },
   },
   ...subs("g1", [
-    [0.4, 6.5, "No robot moves without passing GUARDIAN: first hard safety limits—like 15-meter pod keep-outs and 2 meters around the arm—then a safety judge."],
-    [6.5, 13.0, "For critical actions, three independent models vote in parallel around the orchestrator: Model 1 Gemini Carbon, Model 2 Gemini Argon, and Model 3 Meta Muse."],
+    [0.4, 6.5, "No robot moves without passing GUARDIAN: first hard safety limits to protect astronaut physical integrity, then a safety judge blocking prompt injection and jailbreaks."],
+    [6.5, 13.0, "For critical actions, three independent models vote around the orchestrator: Model 1 Gemini Carbon, Model 2 Gemini Argon, and Model 3 Meta Muse."],
     [13.0, 19.5, "When all three agree, the order executes. If even one model rejects with high confidence, the system halts and asks a human."],
-    [19.5, 25.6, "Automatic cloud backup switches between AI Studio, Meta Muse, and our offline rule engine so safety never goes down."],
+    [19.5, 25.6, "In a real Mars operation this runs on local base models; in this demo, cloud backup switches across AI Studio, Meta Muse, and our offline rule engine."],
   ]),
 ];
 
