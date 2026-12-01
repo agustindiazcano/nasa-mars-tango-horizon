@@ -1,4 +1,6 @@
-import { ASTRONAUT_START, BASE_ORIGIN, CREW4_START, fleetStartPos, LAUNCHER_PRIMARY_COORD, READY_TERRAIN, RESCUE_SITE } from "@th/shared";
+import { ASTRONAUT_START, BASE_ORIGIN, CREW4_START, fleetStartPos, LAUNCH_SITE_COORD, LAUNCHER_PRIMARY_COORD, READY_TERRAIN, RESCUE_SITE } from "@th/shared";
+import { drawMapCallouts } from "./hud/mapCallouts";
+import type { MapCalloutGroup } from "./demo/overlays";
 import "./hud/hud.css";
 import { createLoadingOverlay } from "./hud/loadingOverlay";
 import { installHistoricalArchive } from "./hud/historicalArchive";
@@ -26,9 +28,13 @@ import { CINEMATIC_CAM_IDS, CinematicCams, type CinematicCamId } from "./world/c
 import { FleetProc } from "./world/fleetProc";
 import { LaunchSiteProc } from "./world/launchSiteProc";
 import { PitProc } from "./world/pitProc";
+import { podRunnerAt } from "./world/podPickup";
 import {
+  casualtyApproach,
+  CREW2_RIM_POS,
   DRONE_STANDOFF_M,
   RescueScenario,
+  rescueSurfaceOffsetAt,
   rescueEventTimeS,
   rescueTauAt,
   type RescueView,
@@ -181,6 +187,41 @@ let u1Lane = 0;
 const u1Avoid = rocks.placements.filter((r) => r.tier !== "small").map((r) => ({ x: r.x, z: r.z, r: Math.max(r.sx, r.sz) + 1.6 }));
 const LIFE_SUPPORT_FIRE_S = 4;
 const LIFE_SUPPORT_IMPACT_OFFSET_M = 32;
+/** Scene time of the pod touchdown in the current `L1` take (null while it flies). */
+let podLandS: number | null = null;
+/** Takes that start after the `L1` pick-up (scenario 72 + 46 s) show the delivered pod beside the casualty. */
+const POD_DELIVERED_AFTER_S = 118;
+/** The casualty is dragged out of the pit from scenario 232 s; later takes no longer show the pod. */
+const POD_DELIVERED_UNTIL_S = 240;
+const CASUALTY_APPROACH = casualtyApproach();
+
+/** Lays the delivered pod on the pit floor beside the casualty. */
+function restDeliveredPod(): void {
+  const r = CASUALTY_APPROACH.podRest;
+  podBallistics.rest(r.x, terrain.heightAt(r.x, r.z) + rescueSurfaceOffsetAt(r.x, r.z), r.z, r.yaw);
+}
+
+/** Scene `L1`: SALERNO runs to the landed pod, carries it down the pit ramp and sets it beside the casualty. */
+function updatePodRunner(sceneS: number): void {
+  const tele = store.podTelemetry;
+  // Only after a launch that found a firing solution (the pod is flying, landed or already held).
+  if (!lifeSupportShot || (!podBallistics.profile() && !podBallistics.landed)) return;
+  const st = podRunnerAt(sceneS, podLandS, {
+    start: CREW2_RIM_POS,
+    pod: { x: tele.impactX, z: tele.impactZ },
+    carry: [CASUALTY_APPROACH.rampTop, CASUALTY_APPROACH.beside],
+  });
+  const yOff = rescueSurfaceOffsetAt(st.x, st.z);
+  crew.place("crew-2", st.x, st.z, st.yaw, st.pose, { yOffset: yOff, run: st.run });
+  if (st.carrying) {
+    // Held at the hip, along the walking direction.
+    const rx = Math.cos(st.yaw) * -0.5;
+    const rz = Math.sin(st.yaw) * 0.5;
+    podBallistics.hold(st.x + rx, terrain.heightAt(st.x, st.z) + yOff + 0.95, st.z + rz, st.yaw);
+  } else if (st.delivered) {
+    restDeliveredPod();
+  }
+}
 
 function fireLifeSupportShot(): void {
   lifeSupportShot = true;
@@ -191,7 +232,9 @@ function fireLifeSupportShot(): void {
   const tx = RESCUE_SITE.x + (ux / n) * LIFE_SUPPORT_IMPACT_OFFSET_M;
   const tz = RESCUE_SITE.z + (uz / n) * LIFE_SUPPORT_IMPACT_OFFSET_M;
   // The pod only lands: nothing comes out of it (no opening animation).
-  const tele = podBallistics.launch(tx, tz, store.env.pressure_pa, store.env.air_temp_k, store.env.wind_ms, store.env.wind_dir_rad);
+  const tele = podBallistics.launch(tx, tz, store.env.pressure_pa, store.env.air_temp_k, store.env.wind_ms, store.env.wind_dir_rad, () => {
+    podLandS = sceneDirector.sceneTimeS;
+  });
   if (!tele) return;
   store.podTelemetry = tele;
   const dir = new THREE.Vector3(tx - lx, 0, tz - lz).normalize().multiplyScalar(Math.SQRT1_2);
@@ -210,6 +253,7 @@ function setWorldLabels(visible: boolean): void {
 
 function resetDemoEffects(): void {
   lifeSupportShot = false;
+  podLandS = null;
   vehicleDust.reset();
   overlayLayer.clear();
   podBallistics.reset();
@@ -733,16 +777,46 @@ overlayLayer.setForecastDrawer((ctx, w, h, t) => {
   drawForecastAnimated(ctx, w, h, buildChartModel(stormForecastData), verdict, t);
 });
 
-overlayLayer.setMapDrawer((ctx) => {
+/** World points of a map callout group (the members that get a ring on the live map). */
+function calloutWorldPoints(g: MapCalloutGroup): { x: number; z: number }[] {
+  const units = (kinds: string[]) => store.fleet.filter((u) => kinds.includes(u.kind));
+  switch (g) {
+    case "base":
+      return [BASE_ORIGIN];
+    case "crew":
+      return store.crew;
+    case "traverse":
+      return [RESCUE_SITE];
+    case "rovers":
+      return units(["rover_crew", "rover_science", "manipulator"]);
+    case "drones":
+      return units(["drone"]);
+    case "rescue":
+      return units(["rescue", "rescue_robot"]);
+    case "launch":
+      return [LAUNCH_SITE_COORD];
+  }
+}
+
+overlayLayer.setMapDrawer((ctx, extra) => {
   const full = opsCanvas.getContext("2d");
   if (!full) return;
   opsMap.draw(full, { fleet: store.fleet, crew: store.crew, astronaut: store.astronaut }, null, agentRoutes());
   ctx.drawImage(opsCanvas, MAP_CROP.x, MAP_CROP.y, MAP_CROP.size, MAP_CROP.size, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  if (!extra) return;
+  const k = ctx.canvas.width / MAP_CROP.size;
+  drawMapCallouts(ctx, extra.callouts, extra.t, (g) =>
+    calloutWorldPoints(g).map((p) => {
+      const px = opsMap.projection.toPx(p.x, p.z);
+      return { x: (px.x - MAP_CROP.x) * k, y: (px.y - MAP_CROP.y) * k };
+    }),
+  );
 });
 
 const sceneDirector = new SceneDirector(rescue, {
   onStart: (scene) => {
     resetDemoEffects();
+    if (scene.id !== "L1" && scene.startS >= POD_DELIVERED_AFTER_S && scene.startS < POD_DELIVERED_UNTIL_S) restDeliveredPod();
     stormFloorTau = scene.stormTau ?? 0;
     if (scene.layer) store.setLayer(scene.layer);
     store.activeScenario = "rescue";
@@ -751,7 +825,7 @@ const sceneDirector = new SceneDirector(rescue, {
     // The life-support launch is sped up so the take stays short; every other take flies the pod in real time.
     podBallistics.timeScale = scene.id === "L1" ? 2.2 : 1;
     // Floating name tags are hidden in first-person takes and behind the cover and closing slides.
-    setWorldLabels(scene.pov !== "1st" && !scene.overlay?.some((o) => o.kind === "logos"));
+    setWorldLabels(scene.pov !== "1st" && !scene.hideLabels && !scene.overlay?.some((o) => o.kind === "logos"));
     const wantPov = scene.pov ?? "3rd";
     if (store.povMode !== wantPov) {
       astronaut.setPovMode(wantPov);
@@ -902,6 +976,8 @@ function applyRescueView(v: RescueView): void {
   const c3 = v.crew["crew-3"];
   const tilt = v.litter.active ? litterTilt((x, z) => terrain.heightAt(x, z), c3.x, c3.z, c3.yaw) : { pitch: 0, roll: 0 };
   for (const id of ["crew-2", "crew-3"] as const) {
+    // During the L1 pod pick-up, crew-2 is driven by `updatePodRunner` (placing it here too would restart its clip).
+    if (id === "crew-2" && lifeSupportShot) continue;
     const c = v.crew[id];
     crew.place(id, c.x, c.z, c.yaw, c.pose, { yOffset: c.yOffset, visible: c.visible, ...(id === "crew-3" ? tilt : {}) });
   }
@@ -1210,6 +1286,7 @@ function animate(now: number): void {
     crew.place("crew-4", CREW4_START.x, CREW4_START.z, Math.PI * 0.75, "idle");
     crew4Scripted = false;
   }
+  if (sceneDirector.activeId === "L1" && sceneDirector.state !== "idle") updatePodRunner(sceneDirector.sceneTimeS);
   if (sceneDirector.state === "idle" && !worldLabelsVisible) setWorldLabels(true);
   if (sceneDirector.activeId === "U1" && sceneDirector.state !== "idle") {
     runHelmetTour(sceneDirector.sceneTimeS, sceneDirector.state === "playing");
@@ -1224,6 +1301,12 @@ function animate(now: number): void {
   const shot = sceneDirector.update(realDt, {
     getPos: (id) => {
       if (id === "pod") return podBallistics.position() ?? rescue.getEntityPosition("pit");
+      // Scene L1: the runner who fetches the pod, and the point where the pod comes down.
+      if (id === "pod-runner") return crew.position("crew-2") ?? rescue.getEntityPosition("pit");
+      if (id === "pod-target") {
+        const tele = store.podTelemetry;
+        return lifeSupportShot && tele ? new THREE.Vector3(tele.impactX, terrain.heightAt(tele.impactX, tele.impactZ), tele.impactZ) : rescue.getEntityPosition("pit");
+      }
       if (sceneDirector.activeId === "U1") {
         if (id === "u1-gaze") {
           const p = astronaut.pos;

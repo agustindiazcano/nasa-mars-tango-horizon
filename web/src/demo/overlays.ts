@@ -199,6 +199,20 @@ export interface MapItem extends Timed {
   title: string;
   /** Short lines under the map (algorithm, distance, what the markers are). */
   caption?: string;
+  /** Groups introduced one by one on the map: pulsing rings on each member and a label saying what they are. */
+  callouts?: MapCallout[];
+}
+
+/** What a map callout points at: every member of the group is ringed. */
+export type MapCalloutGroup = "base" | "crew" | "traverse" | "rovers" | "drones" | "rescue" | "launch";
+
+/** One group introduced on the live map, timed from the start of the map item. */
+export interface MapCallout {
+  group: MapCalloutGroup;
+  atS: number;
+  toS: number;
+  label: string;
+  detail?: string;
 }
 
 /** Row of partner logos with a heading, for the cover and the closing slide. */
@@ -295,6 +309,7 @@ export function validateOverlays(items: readonly OverlayItem[], durationS: numbe
       for (const k of i.tokens ?? []) if (k.path.some((p, n) => n > 0 && p.atS <= k.path[n - 1].atS)) problems.push(`${i.id}: token ${k.id} keys not increasing`);
       for (const n of i.nodes) if (n.atS > i.toS - i.fromS) problems.push(`${i.id}: box ${n.id} appears after the item ends`);
     }
+    if (i.kind === "map") for (const c of i.callouts ?? []) if (!(c.toS > c.atS && c.toS <= i.toS - i.fromS + 1e-9)) problems.push(`${i.id}: callout ${c.group} outside the map`);
     if (i.kind === "vitals" && i.keys.some((k, n) => n > 0 && k.atS <= i.keys[n - 1].atS)) problems.push(`${i.id}: keys not increasing`);
   }
   return problems;

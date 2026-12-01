@@ -1,17 +1,21 @@
 # Last context
 
-**Date:** 2026-11-28 (Argentina)
+**Date:** 2026-12-01 (Argentina)
 
-## Work done (branch `fix/towing-drone-parachute-storm`)
+## Work done (branch `fix/deck-duplicates-pod-pickup`, on top of PR #81)
 
-- Drones (`fleetProc.ts`): the target height is low-passed and the drone follows it with a critically damped spring (no overshoot or wobble on height changes). Clearance over terrain ahead is `envelope + altitude + 6 m`; look-ahead reaches 60 m.
-- Parachute (`parachuteProc.ts`, `podBallistics.ts`): after touchdown the canopy deflates (`collapse`) and lies on the ground downwind of the pod, with lines to the pod base. It stays until the next launch or scene reset.
-- Storm (`world/stormTau.ts`, `SceneDef.stormTau`, `main.ts`): scenes after the storm alert keep a dust floor (`STORM_TAU` 3.2 for `O1 V1 R1 L0 L1 S5`, `STORM_TAU_FULL` 4.2 for `Q1 ML1 E1`). `store.env.tau` and wind use the floor; aircraft grounding still uses the scripted tau, so drones fly in those scenes.
-- Storm alert slide `T1`: new overlay kind `forecast` (`demo/forecastChart.ts`): animated Storm Nowcaster fan chart (observed dots, median line, q10-q90 band, storm level, Go/No-Go stamp) from the real `storm_forecast` file and `stormVerdict`. Checked live.
-- Rescue cart (`rescueLitter.ts`): four large wheels (tyre, rim, spokes, hub cap) beside the bed, weathered materials (same dust and scratches as the GLB vehicles), tilt to the slope (`litterTilt`, low-passed). The casualty tilts with it (`crew.place` accepts `pitch` and `roll`).
-- Arm robot (`fleetProc.ts`, `manipulatorArm.ts` materials): dust and scratches through `weatherObject`.
-- Fixed a circular import that blanked the app (`STORM_TAU` moved out of `sceneDirector.ts`).
+- Deck (`demoScenes.ts` `DECK_ORDER`): dropped the takes that repeat another one: `F1` (its unique chips moved into `K1`), `O1` (map; `S2` caption names the A* route), `R1` (rescue summary), `L0` (pod decision, already in `G1` and `L1`), `M1`-`M3` (shown together in `ML1`). The scenes stay selectable one by one. Play all is now about 9 min 47 s.
+- `H1` vitals continue from `S3` (76 %) and end near the `L1` start (41 %).
+- `L1` (46 s): SALERNO (`crew-2`) runs to the pod landing point, picks the pod up, carries it down the pit ramp and sets it beside the casualty, who is connected to it (`world/podPickup.ts`, schedule in `POD_PICKUP`). The landed pod gets a ground ring and a `LIFE-SUPPORT POD` tag; `PodBallistics.hold` and `rest` place it. Takes from scenario 118 s to 240 s show the delivered pod in the pit. `crew.place` accepts `run`.
+- Rescue towing filmed once, side-on: `S5` and `S6` follow the robot perpendicular to the pit ramp (`rescueSideOffset`), `T2` keeps only the helmet view (12 s) and plays before `S6`. The repeated towing photo was removed from `S5` and `S6`. New `SceneDef.hideLabels` hides the world name tags in `L1`, `S5`, `S6`.
+
+- `S2` map ("Where everyone is", now 0.4-18 s): map callouts (`MapItem.callouts`, `hud/mapCallouts.ts`) introduce the base, the four astronauts, the traverse site, the rovers, the drones and the rescue vehicle in turn, with pulsing rings on every member and a label placed where it covers none of them. The crew grid follows at 18.4 s.
+
+## Decisions
+
+- Cameras of `L1`, `S5`, `S6` sit on the `-1` side of the pit axis: on the other side the large rocks around the pit block the view.
+- The runner speed is derived from the distance so the pick-up stays at about 21 s and the set-down at 39 s; the `L1` captions and vitals are keyed to that schedule.
 
 ## State
 
-Committed on the branch; PR to `main` open. Not checked live: cart wheels and tilt on a slope, parachute lying on the ground, drone over the mountain, storm look in `O1`-`E1`, weathering look on the arm robot (see `PENDING.md` B49). The video script still lacks `U1`, `K1`, `O1`, `ML1`, `Q1` (B43).
+Committed and pushed; PR to `feat/obs-recording-full-deck` open. Checked live in Chrome: `L1` landing, carry and set-down, `S6` side-on drag, `S2` map callouts. Not checked: `S5` side shot, `T2` after the cut, the full Play all.

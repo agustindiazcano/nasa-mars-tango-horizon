@@ -1,6 +1,12 @@
 import { MAP_CROP } from "../hud/cartography";
 import { iconInner, iconSvg, speakerIcon } from "./icons";
-import { EDGE_DRAW_S, overlaysActiveAt, tokenAt, typedText, vitalsAt, type GraphItem, type OverlayItem } from "./overlays";
+import { EDGE_DRAW_S, overlaysActiveAt, tokenAt, typedText, vitalsAt, type GraphItem, type MapCallout, type OverlayItem } from "./overlays";
+
+/** Extra input of the live map drawer: callouts of a map item and the time since the item appeared. */
+export interface MapDrawExtra {
+  callouts: readonly MapCallout[];
+  t: number;
+}
 import "./overlay.css";
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -79,7 +85,7 @@ export class OverlayLayer {
   private root: HTMLElement;
   private views = new Map<string, View>();
   private voiceStack: HTMLElement;
-  private mapDrawer: ((ctx: CanvasRenderingContext2D) => void) | null = null;
+  private mapDrawer: ((ctx: CanvasRenderingContext2D, extra?: MapDrawExtra) => void) | null = null;
   private forecastDrawer: ((ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void) | null = null;
   private arcDrawer: ((ctx: CanvasRenderingContext2D, w: number, h: number) => void) | null = null;
   private lastMapDraw = new Map<string, number>();
@@ -104,7 +110,7 @@ export class OverlayLayer {
   }
 
   /** Supplies the drawing of `map` items (the HUD cartography with live symbols); called a few times per second. */
-  setMapDrawer(fn: ((ctx: CanvasRenderingContext2D) => void) | null): void {
+  setMapDrawer(fn: ((ctx: CanvasRenderingContext2D, extra?: MapDrawExtra) => void) | null): void {
     this.mapDrawer = fn;
   }
 
@@ -339,9 +345,11 @@ export class OverlayLayer {
     } else if (item.kind === "map") {
       const last = this.lastMapDraw.get(item.id) ?? -1;
       const cv = el.querySelector("canvas");
-      if (this.mapDrawer && cv && (last < 0 || tRel - last > 0.12 || tRel < last)) {
+      // Callouts pulse, so their map is redrawn more often than a plain live map.
+      const every = item.callouts?.length ? 0.04 : 0.12;
+      if (this.mapDrawer && cv && (last < 0 || tRel - last > every || tRel < last)) {
         const ctx = cv.getContext("2d");
-        if (ctx) this.mapDrawer(ctx);
+        if (ctx) this.mapDrawer(ctx, item.callouts?.length ? { callouts: item.callouts, t: tRel - item.fromS } : undefined);
         this.lastMapDraw.set(item.id, tRel);
       }
     } else if (item.kind === "glow") {

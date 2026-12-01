@@ -15,7 +15,7 @@ import {
 import type { PodTelemetry } from "@th/shared";
 import { buildParachute, type Parachute } from "./parachuteProc";
 import { ProjectileTrail } from "./projectileTrail";
-import type { TerrainProc } from "./terrainProc";
+import { makeSpriteLabel, type TerrainProc } from "./terrainProc";
 
 export class PodBallistics {
   private group = new THREE.Group();
@@ -39,6 +39,12 @@ export class PodBallistics {
   private elapsedS = 0;
   private onLanded?: () => void;
   private lastPos: THREE.Vector3 | null = null;
+  /** Ground ring and name tag that mark where the pod came down (shown from touchdown until it is picked up). */
+  private landMark = new THREE.Group();
+  /** Name tag that stays above the pod once it is on the ground or carried. */
+  private tag = new THREE.Group();
+  /** Scene-independent flag: the pod reached the ground in the current flight. */
+  landed = false;
 
   constructor(
     scene: THREE.Scene,
@@ -86,6 +92,21 @@ export class PodBallistics {
     this.rangeRing.position.set(launcherOrigin[0], terrain.heightAt(launcherOrigin[0], launcherOrigin[1]) + 0.8, launcherOrigin[1]);
     this.group.add(this.rangeRing);
 
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.7, 2.1, 48),
+      new THREE.MeshBasicMaterial({ color: 0x35e0ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    this.landMark.add(ring);
+    const tagLabel = makeSpriteLabel("LIFE-SUPPORT POD", "#35e0ff");
+    tagLabel.scale.set(3.6, 0.7, 1);
+    // Not a world label: it stays when a take hides the other name tags, so the pod can always be found.
+    tagLabel.userData.isLabel = false;
+    this.tag.add(tagLabel);
+    this.landMark.visible = false;
+    this.tag.visible = false;
+    this.group.add(this.landMark, this.tag);
+
     scene.add(this.group);
   }
 
@@ -132,6 +153,9 @@ export class PodBallistics {
     this.chute.group.visible = false;
     this.podMesh.quaternion.identity();
     this.lastPos = null;
+    this.landed = false;
+    this.landMark.visible = false;
+    this.tag.visible = false;
     this.chuteFadeS = -1;
     this.chute.group.scale.setScalar(1);
     this.chute.group.rotation.set(0, 0, 0);
@@ -274,12 +298,47 @@ export class PodBallistics {
       this.podMesh.position.y = this.terrain.heightAt(gx, gz) + 0.95;
       this.lastPos = this.podMesh.position.clone();
       this.trail.dustBurst(new THREE.Vector3(gx, this.terrain.heightAt(gx, gz), gz));
+      this.landed = true;
+      this.landMark.position.set(gx, this.terrain.heightAt(gx, gz) + 0.12, gz);
+      this.landMark.visible = true;
+      this.placeTag();
       this.chuteFadeS = 0;
       this.settleChute(gx, gz);
       const cb = this.onLanded;
       this.onLanded = undefined;
       cb?.();
     }
+  }
+
+  /**
+   * Puts the landed pod in an astronaut's arms: horizontal along `yaw`, centre at `y` (world). The ground mark hides.
+   */
+  hold(x: number, y: number, z: number, yaw: number): void {
+    this.showStill(x, y, z, yaw);
+    this.landMark.visible = false;
+  }
+
+  /** Lays the pod on the ground at (x, z), horizontal along `yaw`; `groundY` is the surface height there (world). */
+  rest(x: number, groundY: number, z: number, yaw: number): void {
+    this.showStill(x, groundY + 0.36, z, yaw);
+    this.landMark.visible = false;
+  }
+
+  private showStill(x: number, y: number, z: number, yaw: number): void {
+    this.activeDelivery = null;
+    this.onLanded = undefined;
+    this.landed = true;
+    this.podMesh.visible = true;
+    this.podMesh.position.set(x, y, z);
+    // The pod axis is local +y: tip it forward onto local +z, then turn it to the heading.
+    this.podMesh.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, yaw, 0, "YXZ"));
+    this.lastPos = this.podMesh.position.clone();
+    this.placeTag();
+  }
+
+  private placeTag(): void {
+    this.tag.position.copy(this.podMesh.position).add(new THREE.Vector3(0, 2.1, 0));
+    this.tag.visible = true;
   }
 
   /** Lays the canopy origin at the pod base, turned so it falls downwind (along the last horizontal drift). */
