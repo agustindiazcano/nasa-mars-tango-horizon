@@ -57,7 +57,7 @@ The deck plays 20 scenes in `DECK_ORDER` (`web/src/demo/demoScenes.ts`) for **6:
 > "Now watch a live emergency. While collecting rock samples near the 4-meter pit, an astronaut slips and falls to the bottom. The suit suffers a breach: pressure drops immediately and suit sensors fire an automatic fall alert with exact coordinates. SUIT.HEALTH starts tracking the leak in real time and calculates how many minutes remain before hypoxia."
 
 ### `[2:32–2:54]` `H1` · Predictive Health & Medical RAG
-> "SUIT.HEALTH does not wait for a crisis. It tracks oxygen, CO2, heart rate, and blood-flow strain against each astronaut's personal baseline. As oxygen drops, it computes minutes to breach and raises the Early Warning Score from 1 to 3, citing the exact NASA-STD-3001 limit. The alarm triggers and alerts BASE—always as decision support for the crew, never as a medical diagnosis."
+> "SUIT.HEALTH monitors every astronaut's vital signs in real time—tracking oxygen, CO2, heart rate, and blood-flow strain against each personal baseline. As oxygen drops, it computes minutes to breach and raises the Early Warning Score from 1 to 3, citing the exact NASA-STD-3001 limit. The alarm triggers and alerts BASE—always as decision support for the crew, never as a medical diagnosis."
 
 ### `[2:54–3:08]` `V1` · Voice Mayday & Single Dispatch
 > "The astronaut calls for help by voice. In that same second, BASE triggers the autonomous rescue and locks the crew's coordinates. GUARDIAN checks terrain slopes and keep-out zones, then clears pressurized rescue-1, the extraction robot, and both drones."
