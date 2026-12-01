@@ -11,7 +11,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { apiUrl } from "./api";
-import { ASR_LOCALE, getLang, onLangChange, t } from "@th/shared";
+import { ASR_LOCALE, getLang, onLangChange, setLang, t, type Lang } from "@th/shared";
 import { AIRCRAFT_GROUNDING_TAU, C, leakTimeline, planRoute, stepSuitTelemetry } from "@th/shared";
 import type { ArmSkillId, LayerId, RouteDisplay } from "@th/shared";
 import { createDemoDeck } from "./hud/demoDeck";
@@ -197,9 +197,10 @@ const overlayLayer = new OverlayLayer();
 let lifeSupportShot = false;
 /** True while `crew-4` is driven by the storm scene `T2` (walks beside SALERNO to rescue-1). */
 let crew4Scripted = false;
-/** Scene `U1` (helmet UI tour): scripted walk of the player, drone and rover orders; undone when the scene ends. */
+/** Scene `U1` (helmet UI tour): scripted walk of the player, natural-language UI voice demo, drone and rover orders. */
 let u1Active = false;
-const u1Flags = { rock: false, rover2: false, stage: new Map<number, number>() };
+let u1SavedLang: Lang = "en";
+const u1Flags = { rock: false, rover2: false, uiStep: -1, stage: new Map<number, number>() };
 /** Rocks (medium and large) that the scripted walk must stay out of, with a margin for the body and the camera. */
 let u1Lane = 0;
 const u1Avoid = rocks.placements.filter((r) => r.tier !== "small").map((r) => ({ x: r.x, z: r.z, r: Math.max(r.sx, r.sz) + 1.6 }));
@@ -832,9 +833,14 @@ const sceneDirector = new SceneDirector(rescue, {
       store.povMode = wantPov;
     }
     u1Flags.rock = u1Flags.rover2 = false;
+    u1Flags.uiStep = -1;
     u1Flags.stage.clear();
     u1Lane = u1PickLane(u1Avoid);
     if (scene.id === "U1") {
+      u1SavedLang = getLang();
+      setLang("en");
+      store.setPanel("none");
+      store.setHudVisible(true);
       store.baseProcessing = false;
       store.loadTranscriptLines([]);
       const w = U1_ROVER2_WAIT;
@@ -883,6 +889,28 @@ function runHelmetTour(t: number, playing: boolean): void {
   crew.place("crew-4", U1_CREW4.x + lo.x, U1_CREW4.z + lo.z, Math.atan2(w.x - U1_CREW4.x - lo.x, w.z - U1_CREW4.z - lo.z), "idle");
   crew4Scripted = true;
   if (!playing) return;
+  // Natural-language voice UI demo: hide HUD -> show HUD -> open Fleet section -> switch to Spanish -> back to English.
+  const uiStep = t < 3.6 ? 0 : t < 5.6 ? 1 : t < 6.4 ? 2 : t < 8.0 ? 3 : t < 10.6 ? 4 : 5;
+  if (uiStep !== u1Flags.uiStep) {
+    u1Flags.uiStep = uiStep;
+    if (uiStep === 0) {
+      store.setHudVisible(true);
+      store.setPanel("none");
+      if (getLang() !== "en") setLang("en");
+    } else if (uiStep === 1) {
+      store.setHudVisible(false);
+    } else if (uiStep === 2) {
+      store.setHudVisible(true);
+    } else if (uiStep === 3) {
+      store.setHudVisible(true);
+      store.setPanel("fleet");
+    } else if (uiStep === 4) {
+      setLang("es");
+    } else if (uiStep === 5) {
+      setLang("en");
+      store.setPanel("none");
+    }
+  }
   if (t >= U1_ROCK_ORDER_S && !u1Flags.rock) {
     u1Flags.rock = true;
     fleet.liftOnSample(U1_ROCK_ID);
@@ -939,6 +967,9 @@ function runHelmetOrders(t: number): void {
 
 function endHelmetTour(): void {
   setWorldLabels(true);
+  store.setPanel("none");
+  if (getLang() !== u1SavedLang) setLang(u1SavedLang);
+  u1Flags.uiStep = -1;
   store.baseProcessing = false;
   u1Active = false;
   fleet.stopAll();

@@ -465,26 +465,27 @@ const VOICE_TO_DRONE_FULL: OverlayItem[] = [
   { id: "w-lower", kind: "lower", icon: "voicewave", fromS: 30, toS: 48, title: "The astronaut only speaks", detail: "Five agents and three safety checks turn the order into two flight plans." },
 ];
 
-/** Helmet view with the live HUD: a glow tour of each panel, then voice orders to the rover, drone and base. */
+/** Helmet view with the live HUD: natural-language voice control of the entire UI (hide/show, open section, switch language) and robot orders. */
 const HELMET_TOUR: OverlayItem[] = [
   { id: "u-visor", kind: "visor", fromS: 0, toS: 36, label: "" },
-  { id: "u-g-top", kind: "glow", target: "#hud-top", fromS: 0.6, toS: 2.8, icon: "hud", label: "MISSION BAR", detail: "Clock, link, language and AI latency", side: "below" },
-  { id: "u-g-left", kind: "glow", target: "#hud-left", fromS: 2.8, toS: 5.0, icon: "heart", label: "LIFE SUPPORT", detail: "O2, pressure, CO2, battery and coolant, live", side: "right" },
-  { id: "u-g-right", kind: "glow", target: "#hud-right", fromS: 5.0, toS: 7.2, icon: "storm", label: "ENVIRONMENT", detail: "Dust, wind, radiation and the storm forecast", side: "left" },
-  { id: "u-g-crew", kind: "glow", target: "#hud-crew", fromS: 7.2, toS: 9.4, icon: "astronaut", label: "CREW TRACKER", detail: "Every astronaut: status and distance", side: "right" },
-  { id: "u-g-bottom", kind: "glow", target: "#hud-bottom", fromS: 9.4, toS: 11.6, icon: "mic", label: "VOICE AND CONTROLS", detail: "Push-to-talk, QR phone pointer and cameras", side: "above" },
-  { id: "u-c1", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 12.2, toS: 17.5, text: "Hands, pick up the dark basalt rock." },
+  { id: "u-g-left", kind: "glow", target: "#hud-left", fromS: 0.5, toS: 2.0, icon: "heart", label: "LIFE SUPPORT", detail: "O2, pressure, CO2 and battery, live", side: "right" },
+  { id: "u-g-right", kind: "glow", target: "#hud-right", fromS: 2.0, toS: 3.4, icon: "storm", label: "ENVIRONMENT", detail: "Dust, wind, radiation and storm forecast", side: "left" },
+  { id: "u-ui-1", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 2.8, toS: 5.5, text: "Clear my visor, hide the menu." },
+  { id: "u-ui-2", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 5.2, toS: 7.8, text: "Bring the menu back and open Fleet status." },
+  { id: "u-ui-3", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 7.6, toS: 10.3, text: "Switch the interface to Spanish." },
+  { id: "u-ui-4", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 10.0, toS: 12.2, text: "Back to English, close the panel." },
+  { id: "u-c1", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 12.4, toS: 17.5, text: "Hands, pick up the dark basalt rock." },
   { id: "u-r1", kind: "voice", who: "agent", speaker: "ROBOT.rover-3", fromS: 14.5, toS: 20.0, text: "Driving to the rock. Lowering the scoop arm to lift it." },
   { id: "u-c2", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 20.2, toS: 25.0, text: "Drone one, come to my position." },
   { id: "u-gd", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 22.5, toS: 27.0, text: "Flight path and keep-out checked. Approved." },
   { id: "u-c3", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 27.0, toS: 30.5, text: "Rover two, move closer. Base, how is the air and my suit?" },
   { id: "u-w", kind: "voice", who: "agent", speaker: "WEATHER-RAD", fromS: 30.2, toS: 35.8, text: "Air pressure 7 hectopascals. Suit oxygen, pressure and CO2 are nominal." },
   ...subs("u1", [
-    [0.5, 6.5, "Inside the helmet visor: live life support, weather, crew positions, and hands-free voice control in five languages."],
-    [6.5, 12.5, "You can even pair a phone by QR code as a gyroscopic laser pointer and push-to-talk mic."],
-    [12.5, 20.0, "One spoken command: the 4-joint robotic arm solves real-time geometry to drive over and lift a dark basalt rock."],
+    [0.4, 5.5, "Inside the helmet, the astronaut controls the entire interface and every operation in natural language—even hiding the menu for a clear visor."],
+    [5.5, 12.2, "One natural phrase brings the menu back, opens any section like Fleet status, and switches the whole UI between five languages on the fly."],
+    [12.2, 20.0, "The same natural voice runs the robots: the 4-joint arm solves real-time geometry to drive over and lift a dark basalt rock."],
     [20.0, 27.5, "Call the drone, and GUARDIAN clears its flight path before takeoff. Call rover two, and it pulls right up to you."],
-    [27.5, 35.6, "Ask about outside air pressure or suit vitals—weather and health agents answer immediately, without putting your tools down."],
+    [27.5, 35.6, "Ask about outside air pressure or suit vitals—or use your phone by QR as a laser pointer—all hands-free without putting tools down."],
   ]),
 ];
 
