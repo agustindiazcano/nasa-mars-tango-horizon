@@ -1,6 +1,6 @@
 import { MAP_CROP } from "../hud/cartography";
 import { iconInner, iconSvg, speakerIcon } from "./icons";
-import { EDGE_DRAW_S, overlaysActiveAt, tokenAt, typedText, vitalsAt, type GraphItem, type MapCallout, type OverlayItem } from "./overlays";
+import { EDGE_DRAW_S, overlaysActiveAt, tokenAt, typedText, vitalsAt, type DecisionItem, type GraphItem, type MapCallout, type OverlayItem } from "./overlays";
 
 /** Extra input of the live map drawer: callouts of a map item and the time since the item appeared. */
 export interface MapDrawExtra {
@@ -68,6 +68,62 @@ function graphSvg(item: GraphItem, uid: string): string {
   return out + "</svg>";
 }
 
+/** Chamfered octagonal box path for Evangelion MAGI-style voting blocks. */
+function chamferPath(x: number, y: number, w: number, h: number, c = 10): string {
+  return `M${x + c},${y} L${x + w - c},${y} L${x + w},${y + c} L${x + w},${y + h - c} L${x + w - c},${y + h} L${x + c},${y + h} L${x},${y + h - c} L${x},${y + c} Z`;
+}
+
+/** MAGI-inspired 3-model triangular consensus board with central ORCHESTRATOR and BACKUP readout. */
+function magiSvg(item: DecisionItem): string {
+  const m = item.magi;
+  if (!m) return "";
+  const boxes = [
+    { x: 120, y: 20, w: 220, h: 78 }, // MODEL 1 (top)
+    { x: 14, y: 230, w: 204, h: 82 }, // MODEL 2 (bottom-left)
+    { x: 242, y: 230, w: 204, h: 82 }, // MODEL 3 (bottom-right)
+  ] as const;
+  const hub = { x: 118, y: 122, w: 224, h: 84 };
+  let out = `<svg ${SVG_NS} viewBox="0 0 460 362" class="ov-magi-svg">`;
+  // Outer triangle link lines connecting the three model cores
+  out += `<polygon points="230,59 116,271 344,271" class="magi-tri-frame"/>`;
+  // Double bus conduits between the central ORCHESTRATOR and each of the three models
+  out += `<g class="magi-bus" data-magi-bus="0"><line x1="226" y1="122" x2="226" y2="98"/><line x1="234" y1="122" x2="234" y2="98"/></g>`;
+  out += `<g class="magi-bus" data-magi-bus="1"><line x1="168" y1="206" x2="140" y2="230"/><line x1="178" y1="206" x2="150" y2="230"/></g>`;
+  out += `<g class="magi-bus" data-magi-bus="2"><line x1="282" y1="206" x2="310" y2="230"/><line x1="292" y1="206" x2="320" y2="230"/></g>`;
+
+  // Three outer model nodes
+  m.nodes.forEach((n, idx) => {
+    const b = boxes[idx];
+    const cx = b.x + b.w / 2;
+    out += `<g class="magi-node pending" data-magi-node="${idx}">`;
+    out += `<path d="${chamferPath(b.x, b.y, b.w, b.h, 11)}" class="magi-box"/>`;
+    out += `<text x="${cx}" y="${b.y + 18}" class="magi-slot">${esc(n.slot)}</text>`;
+    out += `<text x="${cx}" y="${b.y + 39}" class="magi-model">${esc(n.model)}</text>`;
+    out += `<text x="${cx}" y="${b.y + 55}" class="magi-role">${esc(n.role)}</text>`;
+    out += `<rect x="${b.x + 14}" y="${b.y + b.h - 19}" width="${b.w - 28}" height="14" rx="2" class="magi-pill"/>`;
+    out += `<text x="${cx}" y="${b.y + b.h - 9}" class="magi-state">CHECKING...</text>`;
+    out += `</g>`;
+  });
+
+  // Central ORCHESTRATOR hub
+  const hcx = hub.x + hub.w / 2;
+  out += `<g class="magi-hub pending" data-magi-hub="1">`;
+  out += `<path d="${chamferPath(hub.x, hub.y, hub.w, hub.h, 13)}" class="magi-hub-box"/>`;
+  out += `<text x="${hcx}" y="${hub.y + 20}" class="magi-hub-kicker">ORCHESTRATOR</text>`;
+  out += `<text x="${hcx}" y="${hub.y + 42}" class="magi-hub-title">${esc(m.orchestrator)}</text>`;
+  out += `<rect x="${hub.x + 18}" y="${hub.y + 52}" width="${hub.w - 36}" height="20" rx="2" class="magi-hub-pill"/>`;
+  out += `<text x="${hcx}" y="${hub.y + 66}" class="magi-hub-state">AWAITING 3-MODEL VOTE</text>`;
+  out += `</g>`;
+
+  // Backup strip at the bottom of the board
+  out += `<g class="magi-backup">`;
+  out += `<path d="${chamferPath(14, 326, 432, 28, 6)}" class="magi-backup-box"/>`;
+  out += `<text x="230" y="344" class="magi-backup-text">${esc(m.backup)}</text>`;
+  out += `</g>`;
+
+  return out + "</svg>";
+}
+
 interface View {
   /** HUD element that carries the glow while a `glow` item is active. */
   glowEl?: Element | null;
@@ -92,6 +148,7 @@ export class OverlayLayer {
   /** Live maps of graph slides: canvases attached to the root (a fixed-position child of an animated slide would be positioned inside it). */
   private liveMaps = new Map<string, HTMLCanvasElement>();
   private brand: HTMLImageElement;
+  private subtitlesEnabled = true;
 
   constructor(parent: HTMLElement = document.body) {
     this.root = document.createElement("div");
@@ -124,6 +181,17 @@ export class OverlayLayer {
     this.forecastDrawer = fn;
   }
 
+  /** Shows or hides the narration subtitle bar (`CC` toggle). */
+  setSubtitlesEnabled(enabled: boolean): void {
+    this.subtitlesEnabled = enabled;
+    this.root.classList.toggle("no-subtitles", !enabled);
+  }
+
+  /** Toggles vertical 9:16 TikTok/Instagram Reel framing on the overlay root. */
+  setReelMode(enabled: boolean): void {
+    this.root.classList.toggle("reel-mode", enabled);
+  }
+
   /** Shows the project logo in a corner while a take or presentation is running. */
   setBrand(visible: boolean): void {
     this.brand.style.display = visible ? "block" : "none";
@@ -140,6 +208,7 @@ export class OverlayLayer {
     const activeIds = new Set(active.map((i) => i.id));
     this.root.classList.toggle("has-graph", active.some((i) => i.kind === "graph"));
     this.root.classList.toggle("has-logos", active.some((i) => i.kind === "logos"));
+    this.root.classList.toggle("has-subtitle", this.subtitlesEnabled && active.some((i) => i.kind === "subtitle"));
     for (const [id, v] of this.views) {
       if (activeIds.has(id) || v.leaving) continue;
       v.leaving = true;
@@ -251,9 +320,15 @@ export class OverlayLayer {
         this.root.appendChild(el);
         break;
       case "decision":
+        if (item.magi) el.classList.add("has-magi");
         el.innerHTML =
-          `<div class="ov-kicker">${esc(item.kicker)}</div><div class="ov-title">${esc(item.title)}</div>` +
-          `<div class="ov-order">&ldquo;${esc(item.order)}&rdquo;</div><div class="ov-stages"></div><div class="ov-verdict"></div>`;
+          `<div class="ov-dec-main"><div class="ov-kicker">${esc(item.kicker)}</div><div class="ov-title">${esc(item.title)}</div>` +
+          `<div class="ov-order">&ldquo;${esc(item.order)}&rdquo;</div><div class="ov-stages"></div><div class="ov-verdict"></div></div>` +
+          (item.magi ? `<div class="ov-magi-wrap"><div class="ov-magi-hdr">3-MODEL CONSENSUS MATRIX</div>${magiSvg(item)}</div>` : "");
+        this.root.appendChild(el);
+        break;
+      case "subtitle":
+        el.innerHTML = `<span class="ov-sub-text">${esc(item.text)}</span>`;
         this.root.appendChild(el);
         break;
       case "image":
@@ -394,6 +469,35 @@ export class OverlayLayer {
       if (verdict.dataset.key !== vHtml) {
         verdict.dataset.key = vHtml;
         verdict.innerHTML = vHtml;
+      }
+      if (item.magi) {
+        item.magi.nodes.forEach((n, idx) => {
+          const g = el.querySelector(`[data-magi-node="${idx}"]`);
+          const bus = el.querySelector(`[data-magi-bus="${idx}"]`);
+          if (!g) return;
+          const resolved = t >= n.atS;
+          const state = !resolved ? "pending" : n.approve ? "yes" : "no";
+          g.setAttribute("class", `magi-node ${state}`);
+          bus?.setAttribute("class", `magi-bus ${state}`);
+          const stText = g.querySelector(".magi-state");
+          if (stText) stText.textContent = !resolved ? "CHECKING..." : n.approve ? "APPROVED" : "REJECT · DISSENT";
+        });
+        const hub = el.querySelector("[data-magi-hub]");
+        if (hub) {
+          const done = t >= item.verdict.atS;
+          const hubCls = !done ? "pending" : item.verdict.level;
+          hub.setAttribute("class", `magi-hub ${hubCls}`);
+          const st = hub.querySelector(".magi-hub-state");
+          if (st) {
+            st.textContent = !done
+              ? "AWAITING 3-MODEL VOTE"
+              : item.verdict.level === "allow"
+                ? "UNANIMOUS · EXECUTE"
+                : item.verdict.level === "ask"
+                  ? "DISSENT · ASK HUMAN"
+                  : "BLOCKED · DENY";
+          }
+        }
       }
     } else if (item.kind === "vitals") {
       const v = vitalsAt(item.keys, tRel);

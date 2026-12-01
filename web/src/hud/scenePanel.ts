@@ -1,4 +1,5 @@
 import { fmt, onLangChange, t } from "@th/shared";
+import { REEL_ORDER } from "../demo/reelScenes";
 import type { SceneDirector } from "../world/sceneDirector";
 import { PresentationRecorder, recordingSupported } from "./recorder";
 import "./scenePanel.css";
@@ -6,6 +7,10 @@ import "./scenePanel.css";
 export interface ScenePanelOptions {
   /** Shows or hides the tactical HUD (used for clean takes). */
   setHudVisible(visible: boolean): void;
+  /** Shows or hides the cinema narration subtitles (`CC` toggle). */
+  setSubtitlesVisible?(visible: boolean): void;
+  /** Toggles vertical 9:16 TikTok/Instagram Reel framing and camera aspect ratio. */
+  setReelMode?(enabled: boolean): void;
   /** The 3D canvas, used as a fallback source when tab recording is not available. */
   getCanvas?(): HTMLCanvasElement | null;
 }
@@ -24,6 +29,8 @@ export class ScenePanel {
   private root: HTMLElement;
   private open = false;
   private hideHud = true;
+  private showSubtitles = true;
+  private reelMode = false;
   private lastHudWanted = true;
   private lastKey = "";
   private recorder: PresentationRecorder;
@@ -63,6 +70,15 @@ export class ScenePanel {
         }
         return;
       }
+      if (e.code === "KeyC" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+        const el = e.target as HTMLElement | null;
+        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+        this.showSubtitles = !this.showSubtitles;
+        this.opts.setSubtitlesVisible?.(this.showSubtitles);
+        this.lastKey = "";
+        this.update();
+        return;
+      }
       if (e.code !== "KeyP" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
@@ -83,6 +99,10 @@ export class ScenePanel {
   exit(): void {
     this.director.stop();
     this.opts.setHudVisible(true);
+    if (this.reelMode) {
+      this.reelMode = false;
+      this.opts.setReelMode?.(false);
+    }
     if (this.recorder.recording) void this.finishRecording();
     this.lastKey = "";
     this.update();
@@ -102,7 +122,7 @@ export class ScenePanel {
   }
 
   /** Plays every scene in order. With `record`, tab recording starts first and the file downloads at the end. */
-  async startPresentation(record: boolean): Promise<void> {
+  async startPresentation(record: boolean, reel = false): Promise<void> {
     if (record && !this.recorder.recording) {
       const kind = await this.recorder.start();
       if (!kind) this.say(t("scene.rec_unsupported"));
@@ -110,9 +130,19 @@ export class ScenePanel {
     } else {
       this.recordWithPresentation = false;
     }
+    this.reelMode = reel;
+    this.opts.setReelMode?.(reel);
     this.open = false;
-    this.director.playSequence();
+    this.director.playSequence(reel ? REEL_ORDER : undefined);
     this.syncHud();
+    this.lastKey = "";
+    this.update();
+  }
+
+  /** Enables or disables the 9:16 vertical Reel viewport frame. */
+  setReelMode(enabled: boolean): void {
+    this.reelMode = enabled;
+    this.opts.setReelMode?.(enabled);
     this.lastKey = "";
     this.update();
   }
@@ -145,8 +175,16 @@ export class ScenePanel {
     else if (act === "restart") d.restart();
     else if (act === "stop" || act === "exit") this.exit();
     else if (act === "hidehud") this.hideHud = !this.hideHud;
-    else if (act === "present") void this.startPresentation(false);
-    else if (act === "present-rec") void this.startPresentation(true);
+    else if (act === "subtitles") {
+      this.showSubtitles = !this.showSubtitles;
+      this.opts.setSubtitlesVisible?.(this.showSubtitles);
+    } else if (act === "reelmode") {
+      this.reelMode = !this.reelMode;
+      this.opts.setReelMode?.(this.reelMode);
+    } else if (act === "present") void this.startPresentation(false, false);
+    else if (act === "present-rec") void this.startPresentation(true, false);
+    else if (act === "present-reel") void this.startPresentation(false, true);
+    else if (act === "present-reel-rec") void this.startPresentation(true, true);
     else if (act === "rec") {
       if (this.recorder.recording) void this.finishRecording();
       else void this.recorder.start().then((k) => (k ? this.say(t("scene.recording")) : this.say(t("scene.rec_unsupported"))));
@@ -185,7 +223,7 @@ export class ScenePanel {
     const timeS = Math.floor(d.sceneTimeS);
     const toastOn = performance.now() < this.toastUntil;
     const rec = this.recorder.recording;
-    const key = [this.open, d.state, d.activeId, timeS, this.hideHud, rec, rec ? Math.floor(this.recorder.elapsedS) : 0, toastOn ? this.toast : ""].join("|");
+    const key = [this.open, d.state, d.activeId, timeS, this.hideHud, this.showSubtitles, this.reelMode, rec, rec ? Math.floor(this.recorder.elapsedS) : 0, toastOn ? this.toast : ""].join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
 
@@ -200,7 +238,7 @@ export class ScenePanel {
     if (!this.open) {
       this.root.innerHTML = `
         <div class="scene-closed">
-          ${taking ? `<button class="scene-btn scene-exit" data-scene-act="exit">✕ ${t("scene.exit")}</button>` : `<button class="scene-btn scene-present" data-scene-act="present-rec">▶ ${t("scene.present")}</button>`}
+          ${taking ? `<button class="scene-btn scene-exit" data-scene-act="exit">✕ ${t("scene.exit")}</button>` : `<button class="scene-btn scene-present" data-scene-act="present-rec">▶ ${t("scene.present")}</button><button class="scene-btn" data-scene-act="present-reel">📱 Reel 9:16</button>`}
           <button class="scene-btn scene-open" data-scene-act="toggle">${t("scene.open")}</button>
           ${recBadge}
         </div>${toastHtml}`;
@@ -221,6 +259,10 @@ export class ScenePanel {
         <button class="scene-btn primary" data-scene-act="present">▶ ${t("scene.play_all")}</button>
         ${canRec ? `<button class="scene-btn primary" data-scene-act="present-rec">● ${t("scene.record_play_all")}</button>` : ""}
       </div>
+      <div class="scene-controls scene-big">
+        <button class="scene-btn" data-scene-act="present-reel">📱 Reel 9:16 (1:35)</button>
+        ${canRec ? `<button class="scene-btn" data-scene-act="present-reel-rec">● Record Reel 9:16</button>` : ""}
+      </div>
       <div class="scene-list">${rows}</div>
       <div class="scene-bar"><div style="width:${fmt(pct, 0)}%"></div></div>
       <div class="scene-time-row"><span>${active ? clock(d.sceneTimeS) : "0:00"}</span><span>${active ? clock(active.durationS) : "0:00"}</span></div>
@@ -236,6 +278,8 @@ export class ScenePanel {
         <a class="scene-btn scene-link" href="models.html" target="_blank" rel="noopener">${t("scene.model_lab")}</a>
       </div>
       <label class="scene-check"><input type="checkbox" data-scene-act="hidehud" ${this.hideHud ? "checked" : ""}/> ${t("scene.hide_hud")}</label>
+      <label class="scene-check"><input type="checkbox" data-scene-act="subtitles" ${this.showSubtitles ? "checked" : ""}/> CC Subtitles (EN · key C)</label>
+      <label class="scene-check"><input type="checkbox" data-scene-act="reelmode" ${this.reelMode ? "checked" : ""}/> 9:16 Reel frame (TikTok / IG)</label>
       <div class="scene-hint">${t("scene.hint")}</div>${toastHtml}`;
   }
 }

@@ -390,3 +390,432 @@
 .ov-graph-map.out { animation: mapOut 0.4s ease-in forwards; }
 @keyframes mapIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 0.62; transform: none; } }
 @keyframes mapOut { from { opacity: 0.62; } to { opacity: 0; } }
+
+/* Cinema narration subtitles: solid dark bar at bottom center so every line reads clearly over Mars */
+.ov-subtitle {
+  left: 50%;
+  bottom: 1.6vh;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: min(1060px, 88vw);
+  z-index: 14;
+  text-align: center;
+  padding: 10px 24px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72);
+  animation: ovSubIn 0.28s ease-out both;
+}
+.ov-subtitle.out { animation: ovSubOut 0.25s ease-in forwards; }
+@keyframes ovSubIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes ovSubOut { to { opacity: 0; transform: translate(-50%, -4px); } }
+.ov-sub-text {
+  display: inline;
+  font-size: clamp(19px, 1.55vw, 25px);
+  line-height: 1.32;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.demo-overlay.no-subtitles .ov-subtitle { display: none !important; }
+
+/* Lift bottom-anchored elements cleanly above the cinema subtitle bar when subtitles are active */
+.demo-overlay.has-subtitle .ov-voice-stack { bottom: 11.2vh; }
+.demo-overlay.has-subtitle .ov-lower { bottom: 11.2vh; }
+.demo-overlay.has-subtitle.has-logos .ov-logos { bottom: 10.6vh; }
+.demo-overlay.has-subtitle.has-logos .ov-card.side-center { top: 40%; }
+.demo-overlay.has-subtitle .ov-map-canvas { height: 74vh; }
+
+/* Evangelion MAGI-inspired 3-model triangular consensus layout inside GUARDIAN decision slides */
+.ov-decision.has-magi {
+  left: 3vw;
+  right: 3vw;
+  top: 7.5vh;
+  width: auto;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(380px, 1fr) minmax(440px, 540px);
+  gap: 28px;
+  align-items: center;
+  padding: 20px 26px 22px;
+  background: rgba(8, 12, 16, 0.84) !important;
+  border: 1px solid rgba(255, 179, 107, 0.35);
+  border-left: 4px solid var(--good, #8ee6a0);
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.65);
+}
+.ov-magi-wrap {
+  background: rgba(5, 8, 12, 0.92);
+  border: 1px solid rgba(255, 160, 64, 0.5);
+  padding: 10px 12px 8px;
+  box-shadow: inset 0 0 28px rgba(255, 140, 40, 0.08);
+}
+.ov-magi-hdr {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #ffaa44;
+  text-align: center;
+  margin-bottom: 4px;
+  text-shadow: none;
+}
+.ov-magi-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-shadow: none;
+}
+.ov-magi-svg text {
+  font-family: var(--font-ui, "Rajdhani", system-ui, sans-serif);
+  text-anchor: middle;
+}
+.magi-tri-frame {
+  fill: none;
+  stroke: rgba(255, 168, 68, 0.34);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.magi-bus line {
+  stroke: rgba(255, 168, 68, 0.55);
+  stroke-width: 2.2;
+  transition: stroke 0.35s;
+}
+.magi-bus.yes line { stroke: #3ef0a8; }
+.magi-bus.no line { stroke: #ff3b4e; }
+.magi-box {
+  fill: rgba(18, 24, 32, 0.95);
+  stroke: #ff9f3f;
+  stroke-width: 2.2;
+  transition: fill 0.35s, stroke 0.35s;
+}
+.magi-node.yes .magi-box {
+  fill: rgba(14, 74, 62, 0.92);
+  stroke: #3ef0a8;
+  filter: drop-shadow(0 0 8px rgba(62, 240, 168, 0.45));
+}
+.magi-node.no .magi-box {
+  fill: rgba(96, 16, 26, 0.94);
+  stroke: #ff3b4e;
+  filter: drop-shadow(0 0 10px rgba(255, 59, 78, 0.6));
+}
+.magi-slot {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  fill: #ffba66;
+}
+.magi-node.yes .magi-slot { fill: #9efad2; }
+.magi-node.no .magi-slot { fill: #ffb3bc; }
+.magi-model {
+  font-size: 19px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+.magi-role {
+  font-size: 12.5px;
+  fill: #c6d2da;
+}
+.magi-pill {
+  fill: rgba(255, 160, 64, 0.18);
+  stroke: rgba(255, 160, 64, 0.65);
+  stroke-width: 1;
+}
+.magi-node.yes .magi-pill { fill: rgba(62, 240, 168, 0.24); stroke: #3ef0a8; }
+.magi-node.no .magi-pill { fill: rgba(255, 59, 78, 0.3); stroke: #ff3b4e; }
+.magi-state {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: #ffcf86;
+}
+.magi-node.yes .magi-state { fill: #7cffc7; }
+.magi-node.no .magi-state { fill: #ff9da7; }
+
+/* Central ORCHESTRATOR core */
+.magi-hub-box {
+  fill: rgba(14, 22, 34, 0.98);
+  stroke: #6ce5e8;
+  stroke-width: 2.6;
+  transition: fill 0.35s, stroke 0.35s;
+}
+.magi-hub.allow .magi-hub-box {
+  fill: rgba(12, 62, 58, 0.95);
+  stroke: #3ef0a8;
+  filter: drop-shadow(0 0 12px rgba(62, 240, 168, 0.5));
+}
+.magi-hub.ask .magi-hub-box {
+  fill: rgba(78, 52, 12, 0.96);
+  stroke: #ffd23f;
+  filter: drop-shadow(0 0 12px rgba(255, 210, 63, 0.55));
+}
+.magi-hub.deny .magi-hub-box {
+  fill: rgba(96, 16, 26, 0.96);
+  stroke: #ff3b4e;
+}
+.magi-hub-kicker {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  fill: #8fd9d2;
+}
+.magi-hub-title {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #ffffff;
+  letter-spacing: 0.05em;
+}
+.magi-hub-pill {
+  fill: rgba(108, 229, 232, 0.15);
+  stroke: rgba(108, 229, 232, 0.65);
+  stroke-width: 1.2;
+}
+.magi-hub.allow .magi-hub-pill { fill: rgba(62, 240, 168, 0.28); stroke: #3ef0a8; }
+.magi-hub.ask .magi-hub-pill { fill: rgba(255, 210, 63, 0.28); stroke: #ffd23f; }
+.magi-hub-state {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  fill: #d8f8f6;
+}
+.magi-hub.allow .magi-hub-state { fill: #8effd0; }
+.magi-hub.ask .magi-hub-state { fill: #ffe680; }
+
+/* Backup strip */
+.magi-backup-box {
+  fill: rgba(255, 160, 64, 0.12);
+  stroke: rgba(255, 168, 68, 0.7);
+  stroke-width: 1.3;
+}
+.magi-backup-text {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: #ffd089;
+}
+
+/* ============================================================================
+   9:16 VERTICAL REEL MODE (TikTok / Instagram Reels)
+   Centers a crisp 9:16 vertical stage on desktop, hides heavy chrome, and
+   keeps overlays inside mobile safe zones (clear of TikTok/IG UI buttons).
+   ============================================================================ */
+body.reel-mode {
+  background: #000000 !important;
+  overflow: hidden;
+}
+body.reel-mode canvas#canvas,
+body.reel-mode > canvas {
+  position: fixed !important;
+  top: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(100vw, 56.25vh) !important;
+  height: 100vh !important;
+  box-shadow: 0 0 0 1px rgba(255, 179, 107, 0.45), 0 0 60px rgba(0, 0, 0, 0.95);
+}
+body.reel-mode #hud-root {
+  position: fixed !important;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100vw, 56.25vh);
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* In 9:16 Reel mode, hide the wide 16:9 desktop HUD panels so they never collide; show only the centered mobile modal when opened by voice. */
+body.reel-mode #hud-top,
+body.reel-mode #hud-left,
+body.reel-mode #hud-right,
+body.reel-mode #hud-crew,
+body.reel-mode #hud-bottom,
+body.reel-mode #hud-confirm {
+  display: none !important;
+}
+body.reel-mode #hud-modal {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  top: 20vh !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: 90% !important;
+  max-width: 90% !important;
+  max-height: 52vh !important;
+  overflow: hidden !important;
+  font-size: 13px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78);
+}
+.demo-overlay.reel-mode {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(100vw, 56.25vh);
+  height: 100vh;
+  overflow: hidden;
+}
+.demo-overlay.reel-mode .ov-brand {
+  top: 2vh;
+  right: 3%;
+  width: 50px;
+  height: 50px;
+}
+.demo-overlay.reel-mode .ov-image.patch {
+  top: 6vh;
+}
+.demo-overlay.reel-mode .ov-image.patch img {
+  height: 14vh;
+}
+.demo-overlay.reel-mode .ov-card.side-center {
+  top: 38%;
+  width: 90%;
+  padding: 14px 14px;
+}
+.demo-overlay.reel-mode.has-logos.has-subtitle .ov-card.side-center {
+  top: 34%;
+}
+.demo-overlay.reel-mode .ov-logos {
+  width: 92%;
+  bottom: 26vh !important;
+}
+.demo-overlay.reel-mode .ov-logos-h {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--ok, #ffb36b);
+}
+.demo-overlay.reel-mode .ov-logos-row {
+  gap: 24px;
+  padding-top: 10px;
+}
+.demo-overlay.reel-mode .ov-logos-row img {
+  height: 74px;
+  max-width: 140px;
+}
+.demo-overlay.reel-mode .ov-logos-row figcaption b {
+  font-size: 14px;
+}
+.demo-overlay.reel-mode .ov-logos-foot {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  margin-top: 10px;
+}
+.demo-overlay.reel-mode .ov-map {
+  top: 12vh;
+  width: 92%;
+  max-width: 92%;
+  padding: 8px;
+}
+.demo-overlay.reel-mode .ov-map-canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.demo-overlay.reel-mode .ov-map-head .ov-title {
+  font-size: 18px;
+}
+.demo-overlay.reel-mode .ov-map-cap {
+  font-size: 13px;
+}
+.demo-overlay.reel-mode .ov-card.side-center .ov-title {
+  font-size: clamp(24px, 3.6vh, 34px);
+  letter-spacing: 0.04em;
+  line-height: 1.08;
+}
+.demo-overlay.reel-mode .ov-card.side-center .ov-sub {
+  font-size: clamp(14px, 1.9vh, 18px);
+}
+.demo-overlay.reel-mode .ov-subtitle {
+  bottom: 13vh;
+  width: 90%;
+  max-width: 90%;
+  padding: 9px 14px;
+}
+.demo-overlay.reel-mode .ov-sub-text {
+  font-size: clamp(16px, 2.2vh, 21px);
+  line-height: 1.28;
+}
+.demo-overlay.reel-mode .ov-voice-stack {
+  top: 7.5vh;
+  bottom: auto;
+  width: 90%;
+}
+.demo-overlay.reel-mode .ov-voice-stack > .ov-voice:nth-last-child(n+2) {
+  display: none;
+}
+.demo-overlay.reel-mode .ov-voice-stack .ov-who {
+  font-size: 12px;
+}
+.demo-overlay.reel-mode .ov-voice-stack .ov-text {
+  font-size: clamp(16px, 2.1vh, 20px);
+}
+.demo-overlay.reel-mode .ov-lower {
+  left: 50%;
+  top: 5.5vh;
+  bottom: auto;
+  transform: translateX(-50%);
+  width: 88%;
+  max-width: 88%;
+  text-align: center;
+  border-left: 0;
+  border-top: 3px solid var(--good, #8ee6a0);
+  padding: 8px 12px;
+}
+.demo-overlay.reel-mode .ov-lower.alert {
+  border-top-color: var(--crit, #ff4d5e);
+}
+.demo-overlay.reel-mode .ov-lower b {
+  font-size: clamp(16px, 2.1vh, 20px);
+}
+.demo-overlay.reel-mode .ov-lower span {
+  font-size: clamp(12px, 1.55vh, 15px);
+}
+.demo-overlay.reel-mode .ov-vitals {
+  right: 4%;
+  top: 15.5vh;
+  width: 195px;
+  padding: 8px 10px;
+}
+.demo-overlay.reel-mode .ov-vrow {
+  font-size: 13px;
+}
+.demo-overlay.reel-mode .ov-arc,
+.demo-overlay.reel-mode .ov-forecast {
+  display: none !important;
+}
+/* Vertical stacked MAGI 3-model consensus board for 9:16 Reels */
+.demo-overlay.reel-mode .ov-decision.has-magi {
+  left: 4%;
+  right: 4%;
+  top: 8vh;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 12px 12px 14px;
+}
+.demo-overlay.reel-mode .ov-decision.has-magi .ov-title {
+  font-size: clamp(20px, 2.7vh, 26px);
+}
+.demo-overlay.reel-mode .ov-decision.has-magi .ov-order {
+  font-size: clamp(14px, 1.75vh, 17px);
+  margin: 4px 0 6px;
+}
+.demo-overlay.reel-mode .ov-decision.has-magi .ov-stages {
+  display: none;
+}
+.demo-overlay.reel-mode .ov-decision.has-magi .ov-stamp {
+  margin-top: 4px;
+  font-size: 20px;
+  padding: 2px 12px;
+}
+.demo-overlay.reel-mode .ov-magi-wrap {
+  padding: 8px 6px 6px;
+}

@@ -10,6 +10,10 @@ import type { OverlayItem } from "./overlays";
 
 const DIAZ_CANO = { label: "ASTRONAUT", lat: "4.7560° S", lon: "137.4241° E" } as const;
 
+/** Builds timed cinema subtitle items (English) for a scene. */
+const subs = (prefix: string, lines: readonly [number, number, string][]): OverlayItem[] =>
+  lines.map(([fromS, toS, text], i) => ({ id: `${prefix}-sub-${i + 1}`, kind: "subtitle", fromS, toS, text }));
+
 /** The Tango Horizon patch (project logo) at the top of the cover and the closing slide. */
 const PATCH = (id: string, fromS: number, toS: number): OverlayItem => ({
   id,
@@ -39,17 +43,17 @@ const SUPPORTERS = (id: string, fromS: number, toS: number): OverlayItem => ({
 });
 
 const COVER: OverlayItem[] = [
-  PATCH("cover-patch", 0.3, 13.5),
-  SUPPORTERS("cover-logos", 1.5, 13.5),
+  PATCH("cover-patch", 0.3, 9.8),
+  SUPPORTERS("cover-logos", 1.0, 9.8),
   {
     id: "cover",
     kind: "card",
     side: "center",
-    fromS: 0.5,
-    toS: 13.5,
+    fromS: 0.4,
+    toS: 9.8,
     kicker: "NASA SPACE APPS CHALLENGE · BUENOS AIRES 2026 · IMPACT CATEGORY WINNER",
     title: "TANGO HORIZON: AI SYSTEMS FOR EVA AND MARS EXPLORATION",
-    subtitle: "A multi-agent AI system that orchestrates the robots and the whole base by voice, with a GUARDIAN safety layer, predictive health monitoring and predictive maintenance using RAG over NASA standards, and autonomous rescues",
+    subtitle: "A multi-agent AI system that runs the robots and the whole base by voice, with a GUARDIAN safety layer, predictive health and equipment monitoring over NASA standards, and autonomous rescues",
     stats: [
       { value: "5", label: "LLMs (Gemini 4 ×3, Muse ×2)", icon: "brain" },
       { value: "3", label: "custom ML models", icon: "flask" },
@@ -58,6 +62,10 @@ const COVER: OverlayItem[] = [
       { value: "5", label: "voice languages", icon: "globe" },
     ],
   },
+  ...subs("c0", [
+    [0.3, 5.1, "This is Tango Horizon. Built in Buenos Aires, Impact Category winner at the NASA Space Apps Challenge."],
+    [5.1, 9.8, "A multi-agent AI system that runs a Mars base by voice, checks every move for safety, and executes autonomous rescues."],
+  ]),
 ];
 
 const PROBLEM: OverlayItem[] = [
@@ -65,8 +73,8 @@ const PROBLEM: OverlayItem[] = [
     id: "problem",
     kind: "card",
     side: "left",
-    fromS: 0.5,
-    toS: 10.5,
+    fromS: 0.4,
+    toS: 9.8,
     kicker: "THE PROBLEM",
     icon: "clock",
     title: "Mars cannot wait for Houston",
@@ -78,6 +86,10 @@ const PROBLEM: OverlayItem[] = [
     ],
     note: "Goal: protect the crew with local autonomy.",
   },
+  ...subs("p0", [
+    [0.3, 5.0, "On Mars, a radio signal to Earth takes four to twenty-four minutes one way, and pressurized gloves leave no room for keyboards."],
+    [5.0, 9.8, "When a suit leaks or a dust storm hits, Houston arrives too late. Local autonomy is survival."],
+  ]),
 ];
 
 /** The full capability list, taken from the "Core Features" section of the README. */
@@ -112,8 +124,8 @@ const PREDICTIVE_RAG: OverlayItem[] = [
     id: "q-card",
     kind: "card",
     side: "left",
-    fromS: 0.5,
-    toS: 30,
+    fromS: 0.4,
+    toS: 13.8,
     kicker: "PREDICTIVE RAG",
     icon: "book",
     title: "Search that warns before the failure",
@@ -131,94 +143,119 @@ const PREDICTIVE_RAG: OverlayItem[] = [
     ],
     note: "Decision support advisory only; not a medical diagnosis.",
   },
+  ...subs("q1", [
+    [0.4, 7.0, "Behind every alert runs our in-memory search engine: 1,047 chunks from 30 official NASA sources queried in under 2 milliseconds."],
+    [7.0, 13.6, "It powers predictive health, equipment maintenance, and weather warnings—always citing the exact NASA document and page."],
+  ]),
 ];
 
 const ARCHITECTURE: OverlayItem[] = [
   {
     id: "arch",
     kind: "graph",
-    fromS: 0.5,
-    toS: 27,
+    fromS: 0.4,
+    toS: 17.8,
     kicker: "ARCHITECTURE · AUTONOMOUS ORCHESTRATION",
     title: "One AI team runs the whole base on its own",
     nodes: [
-      { id: "voice", label: "ASTRONAUT", detail: "Hands-free voice, 5 languages", x: 16, y: 6, w: 26, tone: "crew", atS: 0.8 },
-      { id: "exec", label: "SUIT.VOICE-EXEC", detail: "Fast tier, under 5 ms locally", x: 16, y: 17, w: 26, tone: "agent", atS: 2.4 },
-      { id: "base", label: "BASE", detail: "Orchestrator: plans and delegates", x: 50, y: 27, w: 28, tone: "agent", atS: 4 },
-      { id: "health", label: "SUIT.HEALTH", detail: "Vitals and trends", x: 86, y: 5, w: 24, tone: "agent", atS: 5.4 },
-      { id: "eva", label: "EVA-PLANNER", detail: "Routes by slope and dose", x: 86, y: 14.5, w: 24, tone: "agent", atS: 6.2 },
-      { id: "weather", label: "WEATHER-RAD", detail: "Dust and radiation", x: 86, y: 24, w: 24, tone: "agent", atS: 7 },
-      { id: "maint", label: "MAINTENANCE", detail: "Faults and spares", x: 86, y: 33.5, w: 24, tone: "agent", atS: 7.8 },
-      { id: "robots", label: "ROBOT planners", detail: "Rover, drones, arm, rescue", x: 50, y: 40, w: 28, tone: "robot", atS: 9.4 },
-      { id: "guard", label: "GUARDIAN", detail: "Rules, judge, 3-model vote", x: 50, y: 50.5, w: 28, tone: "guard", atS: 11.2 },
-      { id: "sim", label: "SIMULATOR", detail: "Every robot moves", x: 16, y: 50.5, w: 26, tone: "world", atS: 13 },
+      { id: "voice", label: "ASTRONAUT", detail: "Hands-free voice, 5 languages", x: 16, y: 6, w: 26, tone: "crew", atS: 0.4 },
+      { id: "exec", label: "SUIT.VOICE-EXEC", detail: "Fast tier, under 5 ms locally", x: 16, y: 17, w: 26, tone: "agent", atS: 1.5 },
+      { id: "base", label: "BASE", detail: "Orchestrator: plans and delegates", x: 50, y: 27, w: 28, tone: "agent", atS: 2.6 },
+      { id: "health", label: "SUIT.HEALTH", detail: "Vitals and trends", x: 86, y: 5, w: 24, tone: "agent", atS: 3.6 },
+      { id: "eva", label: "EVA-PLANNER", detail: "Routes by slope and dose", x: 86, y: 14.5, w: 24, tone: "agent", atS: 4.2 },
+      { id: "weather", label: "WEATHER-RAD", detail: "Dust and radiation", x: 86, y: 24, w: 24, tone: "agent", atS: 4.8 },
+      { id: "maint", label: "MAINTENANCE", detail: "Faults and spares", x: 86, y: 33.5, w: 24, tone: "agent", atS: 5.4 },
+      { id: "robots", label: "ROBOT planners", detail: "Rover, drones, arm, rescue", x: 50, y: 40, w: 28, tone: "robot", atS: 6.4 },
+      { id: "guard", label: "GUARDIAN", detail: "Rules, judge, 3-model vote", x: 50, y: 50.5, w: 28, tone: "guard", atS: 7.6 },
+      { id: "sim", label: "SIMULATOR", detail: "Every robot moves", x: 16, y: 50.5, w: 26, tone: "world", atS: 8.8 },
     ],
     edges: [
-      { from: "voice", to: "exec", atS: 1.6 },
-      { from: "exec", to: "base", atS: 3.2 },
-      { from: "base", to: "health", atS: 4.6 },
-      { from: "base", to: "eva", atS: 5.4 },
-      { from: "base", to: "weather", atS: 6.2 },
-      { from: "base", to: "maint", atS: 7 },
-      { from: "base", to: "robots", atS: 8.6 },
-      { from: "robots", to: "guard", atS: 10.4 },
-      { from: "guard", to: "sim", atS: 12.2, label: "approved" },
+      { from: "voice", to: "exec", atS: 1.0 },
+      { from: "exec", to: "base", atS: 2.0 },
+      { from: "base", to: "health", atS: 3.1 },
+      { from: "base", to: "eva", atS: 3.7 },
+      { from: "base", to: "weather", atS: 4.3 },
+      { from: "base", to: "maint", atS: 4.9 },
+      { from: "base", to: "robots", atS: 5.9 },
+      { from: "robots", to: "guard", atS: 7.0 },
+      { from: "guard", to: "sim", atS: 8.2, label: "approved" },
     ],
   },
-  { id: "a-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 1, toS: 9, text: "Send the rover to the pit." },
-  { id: "a-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 4.6, toS: 15, text: "Route from EVA-PLANNER, motion from the rover planner." },
-  { id: "a-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 11.6, toS: 21, text: "Slope and keep-out checked. Approved." },
+  { id: "a-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 0.8, toS: 6.5, text: "Send the rover to the pit." },
+  { id: "a-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 3.2, toS: 10.5, text: "Route from EVA-PLANNER, motion from the rover planner." },
+  { id: "a-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 8.2, toS: 16.5, text: "Slope and keep-out checked. Approved." },
   {
     id: "arch-failover",
     kind: "lower",
-    fromS: 15,
-    toS: 26,
-    title: "Failover: Vertex AI → AI Studio → Meta Muse → offline engine",
-    detail: "If every cloud model is unreachable the deterministic offline engine still answers.",
+    fromS: 10.2,
+    toS: 17.6,
+    title: "Demo: Google & Meta cloud failover · Real Mars mission: local on-base models",
+    detail: "Cloud models illustrate the architecture here; on Mars it runs on local base servers plus an offline rule engine.",
   },
+  ...subs("a1", [
+    [0.4, 6.2, "Fourteen AI agents and six tool servers run the whole base. Crew voice hits a fast suit agent—with local emergency commands in under 5 milliseconds."],
+    [6.2, 12.2, "Complex orders escalate to the BASE orchestrator, which delegates to health, routes, weather, maintenance, and one planner per robot."],
+    [12.2, 17.6, "We use Google and Meta cloud models here as an example—on a real Mars mission, this same architecture runs on local on-base models plus an offline rule engine."],
+  ]),
 ];
 
-
+const MAGI_BACKUP = "BACKUP: AI Studio · Meta Muse · Offline Rule Engine (Local on Mars)";
 
 const DECISIONS: OverlayItem[] = [
   {
     id: "d1",
     kind: "decision",
-    fromS: 0.5,
-    toS: 18,
-    kicker: "AI DECISIONS AND GUARDRAILS 1 OF 2",
-    title: "An order that passes every gate",
+    fromS: 0.4,
+    toS: 12.8,
+    kicker: "GUARDIAN · 3-MODEL CONSENSUS (1 OF 2)",
+    title: "All three models agree: execute",
     order: "Launch the life-support pod to 32 m from the astronaut",
     stages: [
-      { atS: 2, name: "Hard-limit rule check", detail: "Impact outside the 15 m crew keep-out", result: "pass" },
-      { atS: 4.5, name: "LLM safety judge", detail: "Matches crew intent, no untrusted instructions", result: "pass" },
-      { atS: 7.5, name: "3-model vote", detail: "Critical action: three providers decide", result: "vote", votes: [{ model: "Gemini Carbon", approve: true }, { model: "Gemini Argon", approve: true }, { model: "Muse Wonder", approve: true }] },
+      { atS: 1.5, name: "Crew integrity limits", detail: "Protects astronaut safety: impact outside 15 m keep-out and 2 m arm limit", result: "pass" },
+      { atS: 3.5, name: "AI safety judge", detail: "Blocks prompt injection and jailbreak attempts; matches crew intent", result: "pass" },
+      { atS: 5.8, name: "3-model triangle vote", detail: "Critical action: three independent models decide around the orchestrator", result: "vote", votes: [{ model: "Model 1: Gemini Carbon", approve: true }, { model: "Model 2: Gemini Argon", approve: true }, { model: "Model 3: Muse Wonder", approve: true }] },
     ],
-    verdict: { atS: 10.5, text: "ALLOW", level: "allow" },
+    magi: {
+      orchestrator: "BASE · GUARDIAN",
+      backup: MAGI_BACKUP,
+      nodes: [
+        { slot: "MODEL 1", model: "Gemini 4 Carbon", role: "Mission Risk & Strategy", approve: true, atS: 6.2 },
+        { slot: "MODEL 2", model: "Gemini 4 Argon", role: "Telemetry & Operations", approve: true, atS: 7.4 },
+        { slot: "MODEL 3", model: "Meta Muse Wonder", role: "Independent Safety Vote", approve: true, atS: 8.6 },
+      ],
+    },
+    verdict: { atS: 9.8, text: "ALLOW", level: "allow" },
   },
   {
     id: "d3",
     kind: "decision",
-    fromS: 18.5,
-    toS: 36.5,
-    kicker: "AI DECISIONS AND GUARDRAILS 2 OF 2",
-    title: "A confident dissent hands the decision to a human",
-    order: "Send the rescue robot next to the injured crew member",
+    fromS: 13.2,
+    toS: 25.8,
+    kicker: "GUARDIAN · 3-MODEL CONSENSUS (2 OF 2)",
+    title: "One confident dissent hands control to a human",
+    order: "Send the rescue robot right beside the injured crew member",
     stages: [
-      { atS: 2, name: "Hard-limit rule check", detail: "Slope within the 20 degree limit, keep-outs respected", result: "pass" },
-      { atS: 4.5, name: "LLM safety judge", detail: "No injection, consistent with the mission", result: "pass" },
-      { atS: 7.5, name: "3-model vote", detail: "Asymmetric safety override: a confident reject (0.85 or more) escalates", result: "vote", votes: [{ model: "Gemini Carbon", approve: true }, { model: "Gemini Argon", approve: true }, { model: "Muse Wonder", approve: false }] },
+      { atS: 1.5, name: "Crew integrity limits", detail: "Slope within the 20 degree limit, astronaut keep-outs respected", result: "pass" },
+      { atS: 3.5, name: "AI safety judge", detail: "No prompt injection or jailbreak; consistent with rescue mission", result: "pass" },
+      { atS: 5.8, name: "3-model triangle vote", detail: "Safety override: one high-confidence reject (0.85+) stops and escalates", result: "vote", votes: [{ model: "Model 1: Gemini Carbon", approve: true }, { model: "Model 2: Gemini Argon", approve: true }, { model: "Model 3: Muse Wonder", approve: false }] },
     ],
-    verdict: { atS: 11, text: "ASK HUMAN", level: "ask" },
+    magi: {
+      orchestrator: "BASE · GUARDIAN",
+      backup: MAGI_BACKUP,
+      nodes: [
+        { slot: "MODEL 1", model: "Gemini 4 Carbon", role: "Mission Risk & Strategy", approve: true, atS: 6.2 },
+        { slot: "MODEL 2", model: "Gemini 4 Argon", role: "Telemetry & Operations", approve: true, atS: 7.4 },
+        { slot: "MODEL 3", model: "Meta Muse Wonder", role: "Independent Safety Vote", approve: false, atS: 8.6 },
+      ],
+    },
+    verdict: { atS: 9.8, text: "ASK HUMAN", level: "ask" },
   },
-  {
-    id: "d-note",
-    kind: "lower",
-    fromS: 2,
-    toS: 36,
-    title: "Gemini 4 Carbon, Gemini 4 Argon and Meta Muse vote independently",
-    detail: "Cloud providers fail over automatically; the offline engine keeps the same rule check.",
-  },
+  ...subs("g1", [
+    [0.4, 6.5, "No robot moves without passing GUARDIAN: first hard safety limits to protect astronaut physical integrity, then a safety judge blocking prompt injection and jailbreaks."],
+    [6.5, 13.0, "For critical actions, three independent models vote around the orchestrator: Model 1 Gemini Carbon, Model 2 Gemini Argon, and Model 3 Meta Muse."],
+    [13.0, 19.5, "When all three agree, the order executes. If even one model rejects with high confidence, the system halts and asks a human."],
+    [19.5, 25.6, "In a real Mars operation this runs on local base models; in this demo, cloud backup switches across AI Studio, Meta Muse, and our offline rule engine."],
+  ]),
 ];
 
 const EVERYTHING: OverlayItem[] = [
@@ -241,68 +278,67 @@ const EVERYTHING: OverlayItem[] = [
       { icon: "storm", label: "Weather and radiation", detail: "Dust, pressure tides and solar-storm alerts" },
       { icon: "book", label: "Standards search", detail: "1,047 chunks of NASA documents in under 2 ms" },
       { icon: "mic", label: "Hands-free voice", detail: "5 languages, radio tones, neural speech" },
-      { icon: "offline", label: "Offline fallback", detail: "Deterministic engine when every cloud model fails" },
+      { icon: "offline", label: "Offline fallback", detail: "Rule-based offline engine when every cloud model fails" },
     ],
   },
 ];
 
 const VOICE_RESCUE: OverlayItem[] = [
-  { id: "v-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 0.3, toS: 8, text: "Base, I fell into the pit. My suit is leaking." },
-  { id: "v-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 3.5, toS: 13, text: "Dust storm approaching. Dispatching rescue-1, the rescue robot and both drones." },
-  { id: "v-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 8, toS: 16, text: "Route slope within the 25 degree limit, 15 m keep-out respected. Approved." },
-  { id: "v-coords", kind: "coords", fromS: 2, toS: 22, ...DIAZ_CANO },
-  { id: "v-l1", kind: "lower", icon: "rescue", fromS: 5, toS: 12, title: "rescue-1 on its way", detail: "1.7 km to the site, ETA about 2 min 20 s" },
-  { id: "v-l2", kind: "lower", icon: "drone", fromS: 12, toS: 22, title: "drone-1 and drone-2 flying to the pit", detail: "Overwatch at a 25 m standoff, ETA about 2 min" },
+  { id: "v-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 0.3, toS: 5.5, text: "Base, I fell into the pit. My suit is leaking." },
+  { id: "v-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 3.0, toS: 9.5, text: "Rescue started. Dispatching rescue-1, the rescue robot and both drones." },
+  { id: "v-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 6.2, toS: 13.6, text: "Route slope within the 25 degree limit, 15 m keep-out respected. Approved." },
+  { id: "v-coords", kind: "coords", fromS: 1.5, toS: 13.8, ...DIAZ_CANO },
+  { id: "v-l1", kind: "lower", icon: "rescue", fromS: 4.5, toS: 9.5, title: "rescue-1 on its way", detail: "1.7 km to the site, ETA about 2 min 20 s" },
+  { id: "v-l2", kind: "lower", icon: "drone", fromS: 9.5, toS: 13.8, title: "drone-1 and drone-2 flying to the pit", detail: "Overwatch at a 25 m standoff, ETA about 2 min" },
+  ...subs("v1", [
+    [0.4, 7.0, "The astronaut calls for help by voice. In that same second, BASE triggers the autonomous rescue and locks the crew's coordinates."],
+    [7.0, 13.6, "GUARDIAN checks terrain slopes and keep-out zones, then clears pressurized rescue-1, the extraction robot, and both drones."],
+  ]),
 ];
 
 /**
- * The launch take: the pod flies about 2.2 times faster than real time (34 s become about 15 s), a side-view animation
- * shows the arc, then SALERNO runs to the landing point, carries the pod down the pit ramp and connects it to the
- * casualty (schedule in `world/podPickup.ts`: run 9 s, pick-up about 21 s, set down 39 s, connected 41 s).
+ * The launch take: the camera follows the 8 kg pod all the way through flight, parachute opening and touchdown on a
+ * rock-free clearing, and in that same continuous shot SALERNO approaches the landed pod before the scene cuts.
  */
 const LIFE_SUPPORT: OverlayItem[] = [
-  { id: "l-armed", kind: "lower", icon: "cannon", fromS: 0.5, toS: 6, title: "Life-support cannon armed", detail: "6 m tube, 90 m/s maximum, 45° elevation" },
-  { id: "l-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 1, toS: 11, text: "Launching the 8 kg life-support pod. Impact 32 m from the astronaut, outside the 15 m keep-out." },
-  { id: "l-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 5, toS: 15, text: "Trajectory and keep-out verified. Approved." },
+  { id: "l-armed", kind: "lower", icon: "cannon", fromS: 0.4, toS: 5.5, title: "Life-support cannon armed", detail: "6 m tube, 90 m/s maximum, 45° elevation" },
+  { id: "l-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 0.8, toS: 9.5, text: "Launching the 8 kg life-support pod. Impact 32 m from the astronaut, outside the 15 m keep-out." },
+  { id: "l-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 4.5, toS: 12.5, text: "Trajectory and keep-out verified. Approved." },
   {
     id: "l-arc",
     kind: "arc",
-    fromS: 0.5,
-    toS: 13,
+    fromS: 0.4,
+    toS: 12.5,
     kicker: "LIFE-SUPPORT LAUNCH · SIDE VIEW",
     title: "From the launcher to the astronaut",
     caption: "Ballistic arc from the cannon, parachute opening and touchdown outside the 15 m keep-out (sped up, not to scale)",
   },
-  { id: "l-run", kind: "lower", icon: "astronaut", fromS: 13.5, toS: 20.5, title: "SALERNO runs to the landing point", detail: "The pod comes down 32 m from the casualty, outside the 15 m keep-out" },
-  { id: "l-salerno", kind: "voice", who: "crew", speaker: "SALERNO · VOICE", fromS: 10, toS: 18, text: "I see the canopy. Running to the pod." },
-  { id: "l-pick", kind: "lower", icon: "pod", fromS: 21, toS: 31, title: "Pod picked up", detail: "8 kg on Mars weigh about 3 kg: one astronaut carries it" },
-  { id: "l-carry", kind: "voice", who: "crew", speaker: "SALERNO · VOICE", fromS: 23, toS: 32, text: "Pod in hand. Carrying it down the ramp to the casualty." },
-  { id: "l-connect", kind: "lower", icon: "heart", fromS: 39.5, toS: 45.5, title: "Life support connected", detail: "Oxygen, CO2 scrubber and battery feed the damaged suit until rescue-1 arrives" },
-  { id: "l-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 41.5, toS: 45.8, text: "Pod connected. Pressure and CO2 are recovering." },
+  { id: "l-chute", kind: "lower", icon: "pod", fromS: 15.0, toS: 20.5, title: "Parachute deployed · touchdown", detail: "Pod lands cleanly 32 m from the pit, outside the 15 m keep-out" },
+  { id: "l-salerno", kind: "voice", who: "crew", speaker: "SALERNO · VOICE", fromS: 16.5, toS: 25.6, text: "Parachute down on clear ground. Approaching the life-support pod now." },
+  { id: "l-run", kind: "lower", icon: "astronaut", fromS: 20.6, toS: 25.6, title: "SALERNO reaches the pod", detail: "8 kg on Mars weigh about 3 kg: oxygen, CO2 scrubber and battery ready" },
   {
     id: "l-vitals",
     kind: "vitals",
-    fromS: 0.5,
-    toS: 45.5,
+    fromS: 0.4,
+    toS: 25.6,
     title: "ASTRONAUT · LIFE SUPPORT",
     keys: [
-      { atS: 0.5, o2Pct: 41, pao2Kpa: 9.2, co2Pa: 520, batteryWh: 640 },
-      { atS: 16.3, o2Pct: 30, pao2Kpa: 8.2, co2Pa: 610, batteryWh: 625 },
-      { atS: 39, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
-      { atS: 41, o2Pct: 22, pao2Kpa: 7.4, co2Pa: 690, batteryWh: 610 },
-      { atS: 44.5, o2Pct: 96, pao2Kpa: 13.2, co2Pa: 150, batteryWh: 810 },
+      { atS: 0.4, o2Pct: 41, pao2Kpa: 9.2, co2Pa: 520, batteryWh: 640 },
+      { atS: 16.3, o2Pct: 31, pao2Kpa: 8.3, co2Pa: 605, batteryWh: 625 },
+      { atS: 25.6, o2Pct: 26, pao2Kpa: 7.8, co2Pa: 650, batteryWh: 615 },
     ],
     events: [
-      { atS: 4, text: "Pod launched, flight about 34 s (sped up)" },
-      { atS: 9, text: "SALERNO running to the landing point" },
+      { atS: 4, text: "Pod launched (sped up)" },
       { atS: 16.3, text: "Parachute deployed" },
       { atS: 19.5, text: "Pod landed 32 m from the crew" },
-      { atS: 21.5, text: "Pod picked up" },
-      { atS: 39, text: "Pod set down beside the casualty" },
-      { atS: 41, text: "Life-support pod supplies connected to the suit" },
-      { atS: 44.5, text: "Pressure and CO2 restored" },
+      { atS: 21.0, text: "SALERNO reaching the landed pod" },
     ],
   },
+  ...subs("l1", [
+    [0.4, 8.5, "Oxygen falls below 40 percent while rescue-1 is still over two minutes away. BASE fires an 8-kilogram ballistic life-support pod."],
+    [8.5, 16.5, "Our physics solver accounts for gravity, drag, and wind—guiding the pod to a safe clearing 32 meters away, outside the 15-meter keep-out."],
+    [16.5, 25.6, "The parachute opens for a soft touchdown. Crewmate SALERNO sprints up to the landed pod to stabilize oxygen while rescue-1 closes in."],
+  ]),
 ];
 
 const HEALTH: OverlayItem[] = [
@@ -310,8 +346,8 @@ const HEALTH: OverlayItem[] = [
     id: "h-card",
     kind: "card",
     side: "left",
-    fromS: 0.5,
-    toS: 35,
+    fromS: 0.4,
+    toS: 21.6,
     kicker: "PREDICTIVE HEALTH MONITORING",
     icon: "heart",
     title: "SUIT.HEALTH predicts problems before the alarm",
@@ -320,32 +356,36 @@ const HEALTH: OverlayItem[] = [
       "Live heart rate, SpO2, core temperature, suit pressure and CO2",
       "Sliding-window trends give a time to breach, not just an alarm",
       "Early Warning Score 0 to 3 against each astronaut's own baseline",
-      "Casson blood twin: viscosity and yield stress",
+      "Blood-flow strain model (viscosity and yield stress)",
       "RAG over NASA-STD-3001 supplies the limits and cites the page; advisory only, never a diagnosis",
     ],
   },
   {
     id: "h-vitals",
     kind: "vitals",
-    fromS: 6,
-    toS: 35,
+    fromS: 3.0,
+    toS: 21.6,
     title: "ASTRONAUT · SUIT LEAK",
     keys: [
       // Continues the fall take S3 (ends at 76 %) and hands over to the pod launch L1 (starts at 41 %).
-      { atS: 6, o2Pct: 76, pao2Kpa: 11.6, co2Pa: 260, batteryWh: 796 },
-      { atS: 16, o2Pct: 63, pao2Kpa: 10.6, co2Pa: 360, batteryWh: 792 },
-      { atS: 24, o2Pct: 52, pao2Kpa: 9.8, co2Pa: 450, batteryWh: 788 },
-      { atS: 33, o2Pct: 43, pao2Kpa: 9.3, co2Pa: 510, batteryWh: 784 },
+      { atS: 3.0, o2Pct: 76, pao2Kpa: 11.6, co2Pa: 260, batteryWh: 796 },
+      { atS: 9.5, o2Pct: 63, pao2Kpa: 10.6, co2Pa: 360, batteryWh: 792 },
+      { atS: 15.0, o2Pct: 52, pao2Kpa: 9.8, co2Pa: 450, batteryWh: 788 },
+      { atS: 21.0, o2Pct: 43, pao2Kpa: 9.3, co2Pa: 510, batteryWh: 784 },
     ],
     events: [
-      { atS: 12, text: "Early Warning Score 1: pressure trend" },
-      { atS: 18, text: "Early Warning Score 2: oxygen dropping" },
-      { atS: 24, text: "Early Warning Score 3: ALARM" },
+      { atS: 6.5, text: "Early Warning Score 1: pressure trend" },
+      { atS: 11.0, text: "Early Warning Score 2: oxygen dropping" },
+      { atS: 15.0, text: "Early Warning Score 3: ALARM" },
     ],
   },
-  { id: "h-alarm", kind: "lower", level: "alert", fromS: 24, toS: 35, title: "ALARM: astronaut in danger", detail: "Pressure and SpO2 falling, hypoxia in about 9 minutes. BASE notified." },
-  { id: "h-agent", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 24.5, toS: 35, text: "Alarm raised: pressure and SpO2 are falling, hypoxia in about 9 minutes. Notifying BASE (NASA-STD-3001 limit exceeded)." },
-  { id: "h-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 29, toS: 35, text: "Rescue plan started: rescue vehicle, robot and drones dispatched." },
+  { id: "h-alarm", kind: "lower", level: "alert", fromS: 15.0, toS: 21.6, title: "ALARM: astronaut in danger", detail: "Pressure and SpO2 falling, hypoxia in about 9 minutes. BASE notified." },
+  { id: "h-agent", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 15.2, toS: 21.6, text: "Alarm raised: pressure and SpO2 are falling, hypoxia in about 9 minutes. Notifying BASE (NASA-STD-3001 limit exceeded)." },
+  ...subs("h1", [
+    [0.4, 7.2, "SUIT.HEALTH monitors every astronaut's vital signs in real time—tracking oxygen, CO2, heart rate, and blood-flow strain against each personal baseline."],
+    [7.2, 14.8, "As oxygen drops, it computes minutes to breach and raises the Early Warning Score from 1 to 3, citing the exact NASA-STD-3001 limit."],
+    [14.8, 21.6, "The alarm triggers and alerts BASE—always as decision support for the crew, never as a medical diagnosis."],
+  ]),
 ];
 
 const TOWING_IMAGE = (id: string, fromS: number, toS: number): OverlayItem => ({
@@ -425,24 +465,28 @@ const VOICE_TO_DRONE_FULL: OverlayItem[] = [
   { id: "w-lower", kind: "lower", icon: "voicewave", fromS: 30, toS: 48, title: "The astronaut only speaks", detail: "Five agents and three safety checks turn the order into two flight plans." },
 ];
 
-/** Helmet view with the live HUD: a glow tour of each panel, then voice orders to the rover, drone and base. */
+/** Helmet view with the live HUD: natural-language voice control of the entire UI (hide/show, open section, switch language) and robot orders. */
 const HELMET_TOUR: OverlayItem[] = [
-  { id: "u-visor", kind: "visor", fromS: 0, toS: 48, label: "" },
-  { id: "u-g-top", kind: "glow", target: "#hud-top", fromS: 0.8, toS: 3.4, icon: "hud", label: "MISSION BAR", detail: "Clock, link, language and AI latency", side: "below" },
-  { id: "u-g-left", kind: "glow", target: "#hud-left", fromS: 3.4, toS: 6, icon: "heart", label: "LIFE SUPPORT", detail: "O2, pressure, CO2, battery and coolant, live", side: "right" },
-  { id: "u-g-right", kind: "glow", target: "#hud-right", fromS: 6, toS: 8.6, icon: "storm", label: "ENVIRONMENT", detail: "Dust, wind, radiation and the storm forecast", side: "left" },
-  { id: "u-g-crew", kind: "glow", target: "#hud-crew", fromS: 8.6, toS: 11, icon: "astronaut", label: "CREW TRACKER", detail: "Every astronaut: status and distance", side: "right" },
-  { id: "u-g-bottom", kind: "glow", target: "#hud-bottom", fromS: 11, toS: 14, icon: "mic", label: "VOICE AND CONTROLS", detail: "Push-to-talk, layers and cameras", side: "above" },
-  { id: "u-c1", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 12.5, toS: 19, text: "Hands, pick up the dark basalt rock." },
-  { id: "u-r1", kind: "voice", who: "agent", speaker: "ROBOT.rover-3", fromS: 15, toS: 26, text: "Driving to the rock. Lowering the scoop arm to lift it." },
-  { id: "u-c2", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 20.5, toS: 27, text: "Drone one, come to my position." },
-  { id: "u-gd", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 23, toS: 31, text: "Flight path and keep-out checked. Approved." },
-  { id: "u-c3", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 27, toS: 33, text: "Rover two, move closer." },
-  { id: "u-r2", kind: "voice", who: "agent", speaker: "ROBOT.rover-2", fromS: 29, toS: 38, text: "On my way. Driving to your position." },
-  { id: "u-c4", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 33.5, toS: 40, text: "Base, what is the air pressure outside?" },
-  { id: "u-w", kind: "voice", who: "agent", speaker: "WEATHER-RAD", fromS: 36, toS: 44, text: "About 7 hectopascals today, under 1 percent of Earth sea level." },
-  { id: "u-c5", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 39.5, toS: 45, text: "How is my suit?" },
-  { id: "u-h", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 41.5, toS: 48, text: "Oxygen, pressure and CO2 are nominal. No fault on the fan or the battery." },
+  { id: "u-visor", kind: "visor", fromS: 0, toS: 36, label: "" },
+  { id: "u-g-left", kind: "glow", target: "#hud-left", fromS: 0.5, toS: 2.0, icon: "heart", label: "LIFE SUPPORT", detail: "O2, pressure, CO2 and battery, live", side: "right" },
+  { id: "u-g-right", kind: "glow", target: "#hud-right", fromS: 2.0, toS: 3.4, icon: "storm", label: "ENVIRONMENT", detail: "Dust, wind, radiation and storm forecast", side: "left" },
+  { id: "u-ui-1", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 2.8, toS: 5.5, text: "Clear my visor, hide the menu." },
+  { id: "u-ui-2", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 5.2, toS: 7.8, text: "Bring the menu back and open Fleet status." },
+  { id: "u-ui-3", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 7.6, toS: 10.3, text: "Switch the interface to Spanish." },
+  { id: "u-ui-4", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 10.0, toS: 12.2, text: "Back to English, close the panel." },
+  { id: "u-c1", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 12.4, toS: 17.5, text: "Hands, pick up the dark basalt rock." },
+  { id: "u-r1", kind: "voice", who: "agent", speaker: "ROBOT.rover-3", fromS: 14.5, toS: 20.0, text: "Driving to the rock. Lowering the scoop arm to lift it." },
+  { id: "u-c2", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 20.2, toS: 25.0, text: "Drone one, come to my position." },
+  { id: "u-gd", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 22.5, toS: 27.0, text: "Flight path and keep-out checked. Approved." },
+  { id: "u-c3", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 27.0, toS: 30.5, text: "Rover two, move closer. Base, how is the air and my suit?" },
+  { id: "u-w", kind: "voice", who: "agent", speaker: "WEATHER-RAD", fromS: 30.2, toS: 35.8, text: "Air pressure 7 hectopascals. Suit oxygen, pressure and CO2 are nominal." },
+  ...subs("u1", [
+    [0.4, 5.5, "Inside the helmet, the astronaut controls the entire interface and every operation in natural language—even hiding the menu for a clear visor."],
+    [5.5, 12.2, "One natural phrase brings the menu back, opens any section like Fleet status, and switches the whole UI between five languages on the fly."],
+    [12.2, 20.0, "The same natural voice runs the robots: the 4-joint arm solves real-time geometry to drive over and lift a dark basalt rock."],
+    [20.0, 27.5, "Call the drone, and GUARDIAN clears its flight path before takeoff. Call rover two, and it pulls right up to you."],
+    [27.5, 35.6, "Ask about outside air pressure or suit vitals—or use your phone by QR as a laser pointer—all hands-free without putting tools down."],
+  ]),
 ];
 
 /** Big map at the start of the operation: where every robot and astronaut is, and the route A* found for rescue-1. */
@@ -566,25 +610,36 @@ const LIFE_SUPPORT_FLOW: OverlayItem[] = [
 
 /** Rescue dialogue in the extraction scenes, so the conversation stays readable while the robot works. */
 export const RESCUE_DIALOGUE_S5: OverlayItem[] = [
-  { id: "s5-l1", kind: "lower", icon: "rescue", fromS: 0.5, toS: 7.5, title: "rescue-1 arrives at the pit", detail: "Parks at the safe distance from the rim and opens its rear ramp" },
-  { id: "s5-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 6.5, toS: 16, text: "rescue-1 stopped at the keep-out distance from the pit rim. Ramp open." },
-  { id: "s5-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 8.5, toS: 20, text: "Reversing out of the rear bay and driving to the pit rim." },
-  { id: "s5-bot2", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 13.5, toS: 22, text: "Descending the access ramp into the pit." },
+  { id: "s5-l1", kind: "lower", icon: "rescue", fromS: 0.4, toS: 7.0, title: "rescue-1 arrives at the pit", detail: "Parks at the safe distance from the rim and opens its rear ramp" },
+  { id: "s5-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 4.5, toS: 12.0, text: "rescue-1 stopped at the keep-out distance from the pit rim. Ramp open." },
+  { id: "s5-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 7.0, toS: 17.6, text: "Reversing out of the rear bay and descending the access ramp into the pit." },
+  ...subs("s5", [
+    [0.4, 8.5, "With the casualty stabilized, rescue-1 reaches the pit rim at a safe standoff distance and lowers its rear ramp."],
+    [8.5, 17.6, "Tracked extraction robot rescue-bot-1 reverses out of the bay and descends the ramp into the pit on its own."],
+  ]),
 ];
 
 export const RESCUE_DIALOGUE_S6: OverlayItem[] = [
-  { id: "s6-l1", kind: "lower", icon: "rescue", fromS: 0.3, toS: 10, title: "rescue-bot-1 at the casualty", detail: "The arm lowers to the harness straps; hook, winch, then drag" },
-  { id: "s6-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 3.5, toS: 12, text: "Reached the astronaut. Grabbing the suit harness." },
-  { id: "s6-bot2", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 7, toS: 17, text: "Harness hooked. Arm raised for the drag." },
-  { id: "s6-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 11, toS: 24, text: "Dragging the astronaut up the ramp to rescue-1. Dust opacity is rising." },
-  { id: "s6-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 25.5, toS: 30, text: "The astronaut is in the bay of rescue-1. Second astronaut aboard." },
+  { id: "s6-l1", kind: "lower", icon: "rescue", fromS: 0.3, toS: 9.0, title: "rescue-bot-1 at the casualty", detail: "The arm lowers to the harness straps; hook, winch, then drag" },
+  { id: "s6-bot", kind: "voice", who: "agent", speaker: "ROBOT.rescue-bot-1", fromS: 2.5, toS: 10.0, text: "Reached the astronaut. Harness hooked and arm raised for the drag." },
+  { id: "s6-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 9.5, toS: 20.0, text: "Dragging the astronaut up the ramp to rescue-1. Dust opacity is rising." },
+  { id: "s6-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 20.5, toS: 25.8, text: "The astronaut is in the bay of rescue-1. SALERNO aboard." },
+  ...subs("s6", [
+    [0.4, 8.5, "At the bottom of the pit, rescue-bot-1 reaches the injured astronaut and lowers its arm to hook the suit harness."],
+    [8.5, 18.0, "With the harness locked, it tows the casualty smoothly up the ramp toward the pressurized bay as dust opacity climbs."],
+    [18.0, 25.6, "The injured astronaut slides safely inside rescue-1 while SALERNO climbs aboard right beside them."],
+  ]),
 ];
 
 export const RESCUE_DIALOGUE_S7: OverlayItem[] = [
-  { id: "s7-l1", kind: "lower", icon: "rescue", fromS: 0.5, toS: 7.5, title: "Ramp closes, both astronauts aboard", detail: "The casualty and the robot are inside the pressurized bay" },
-  { id: "s7-l2", kind: "lower", icon: "base", fromS: 8, toS: 13.5, title: "Convoy returns to base", detail: "Through the dust storm, 1.7 km, drones grounded" },
-  { id: "s7-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 2, toS: 8, text: "Both astronauts are aboard the pressurized rescue-1." },
-  { id: "s7-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 8, toS: 14, text: "rescue-1 is leaving for the base through the storm." },
+  { id: "s7-l1", kind: "lower", icon: "rescue", fromS: 0.4, toS: 6.0, title: "Ramp closes, both astronauts aboard", detail: "The casualty and the robot are inside the pressurized bay" },
+  { id: "s7-l2", kind: "lower", icon: "base", fromS: 6.0, toS: 11.6, title: "Convoy returns to base", detail: "Through the dust storm, 1.7 km, drones grounded" },
+  { id: "s7-health", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 1.5, toS: 6.5, text: "Both astronauts are aboard the pressurized rescue-1." },
+  { id: "s7-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 6.2, toS: 11.6, text: "rescue-1 is leaving for the base through the storm." },
+  ...subs("s7", [
+    [0.4, 6.0, "Rear ramp sealed. Both astronauts and the rescue robot are safe inside the pressurized cabin."],
+    [6.0, 11.6, "The convoy departs through the storm for the 1.7-kilometer return to Mars Base Alpha."],
+  ]),
 ];
 
 /** Base aerial: what the base is and what stands on it. */
@@ -593,8 +648,8 @@ export const INTRO_S1: OverlayItem[] = [
     id: "i1-card",
     kind: "card",
     side: "left",
-    fromS: 0.5,
-    toS: 11.5,
+    fromS: 0.4,
+    toS: 13.6,
     kicker: "MARS BASE ALPHA · GALE CRATER",
     icon: "base",
     title: "A base on real NASA terrain",
@@ -609,99 +664,101 @@ export const INTRO_S1: OverlayItem[] = [
       { value: "1 m/px", label: "HiRISE", icon: "satellite" },
     ],
   },
-  { id: "i1-l1", kind: "lower", icon: "rocket", fromS: 12.5, toS: 19.5, title: "Rocket launch site", detail: "The Starship stack on its pad, about 1.1 km from the base" },
+  ...subs("s1", [
+    [0.4, 7.0, "Everything you see runs in real time over a 4 by 4 km map of Gale Crater, built from NASA HiRISE laser data at 1 meter per pixel."],
+    [7.0, 13.6, "Habitat, solar power, comms, and a full robotic fleet all moving under real Martian physics."],
+  ]),
 ];
 
-/** Where everyone is: live map first, then who the people and robots are. */
+/** Where everyone is: live NASA-style map with timed group callouts. */
 export const INTRO_S2: OverlayItem[] = [
   {
     id: "i2-map",
     kind: "map",
-    fromS: 0.4,
-    toS: 18,
+    fromS: 0.3,
+    toS: 17.8,
     kicker: "THE ZONE",
     title: "Where everyone is",
     caption: "Base, science traverse site, rovers, drones and the four astronauts, live on the NASA and USGS style map · rescue-1 route found by A* over the terrain slope grid",
     callouts: [
-      { group: "base", atS: 0.8, toS: 3.6, label: "MARS BASE ALPHA", detail: "Habitat, power and the life-support cannon" },
-      { group: "crew", atS: 3.6, toS: 7, label: "THE FOUR ASTRONAUTS", detail: "Two at base control, two on a science traverse" },
-      { group: "traverse", atS: 7, toS: 9.4, label: "SCIENCE TRAVERSE SITE", detail: "Sampling beside a pit 4 m deep, 1.7 km out" },
-      { group: "rovers", atS: 9.4, toS: 11.8, label: "ROVERS", detail: "Pressurized rover, science rover and arm robot" },
-      { group: "drones", atS: 11.8, toS: 14.2, label: "DRONES", detail: "drone-1 and drone-2: overwatch from the air" },
-      { group: "rescue", atS: 14.2, toS: 17.4, label: "RESCUE VEHICLE AND ROBOT", detail: "rescue-1 and rescue-bot-1, ready at the base" },
+      { group: "base", atS: 0.6, toS: 3.4, label: "MARS BASE ALPHA", detail: "Habitat, power and the life-support cannon" },
+      { group: "crew", atS: 3.4, toS: 6.4, label: "THE FOUR ASTRONAUTS", detail: "Two at base control, two on a science traverse" },
+      { group: "traverse", atS: 6.4, toS: 9.0, label: "SCIENCE TRAVERSE SITE", detail: "Sampling beside a pit 4 m deep, 1.7 km out" },
+      { group: "rovers", atS: 9.0, toS: 11.6, label: "ROVERS", detail: "Pressurized rover, science rover and arm robot" },
+      { group: "drones", atS: 11.6, toS: 14.2, label: "DRONES", detail: "drone-1 and drone-2: overwatch from the air" },
+      { group: "rescue", atS: 14.2, toS: 17.2, label: "RESCUE VEHICLE AND ROBOT", detail: "rescue-1 and rescue-bot-1, ready at the base" },
     ],
   },
-  {
-    id: "i2-crew",
-    kind: "grid",
-    cols: 4,
-    fromS: 18.4,
-    toS: 29.8,
-    kicker: "THE CREW AND THE FLEET",
-    title: "Four astronauts and a team of robots",
-    chips: [
-      { icon: "astronaut", label: "Two at base control", detail: "They monitor the mission from the habitat" },
-      { icon: "astronaut", label: "Driver and geologist", detail: "On a science traverse 1.7 km away, in a pressurized rover" },
-      { icon: "roverArm", label: "Rovers and arm robot", detail: "Drive, drill, sample and pick up rocks" },
-      { icon: "drone", label: "Two drones", detail: "Overwatch from the air, grounded in dust storms" },
-      { icon: "rescue", label: "Rescue vehicle and robot", detail: "A rear bay and a tracked robot with a harness arm" },
-      { icon: "pod", label: "Life-support cannon", detail: "Fires an 8 kg pod with oxygen, a CO2 scrubber and a battery" },
-      { icon: "brain", label: "One AI planner each", detail: "Every robot has its own agent, all under BASE" },
-      { icon: "shield", label: "GUARDIAN", detail: "Checks every action before anything moves" },
-    ],
-  },
+  ...subs("s2", [
+    [0.4, 6.2, "On the live tactical map: Mars Base Alpha, the life-support cannon, and all four astronauts—two at control and two on EVA 1.7 km away."],
+    [6.2, 12.2, "Beside a 4-meter natural pit, we track the science rovers, the arm robot, and two aerial overwatch drones."],
+    [12.2, 17.6, "And rescue-1 stands ready at base with an A-star route already planned over real terrain slopes."],
+  ]),
 ];
 
 /** Accident close-up: the fall and the first vitals. */
 export const INTRO_S3: OverlayItem[] = [
-  { id: "i3-l1", kind: "lower", icon: "astronaut", fromS: 0.5, toS: 9, title: "Science traverse", detail: "Two astronauts collecting samples near a pit 4 m deep" },
-  { id: "i3-alert", kind: "lower", icon: "alert", level: "alert", fromS: 10, toS: 24.5, title: "FALL DETECTED", detail: "Astronaut in the pit, suit breached: pressure falling" },
-  { id: "i3-coords", kind: "coords", fromS: 11, toS: 24.5, ...DIAZ_CANO },
+  { id: "i3-l1", kind: "lower", icon: "astronaut", fromS: 0.4, toS: 7.5, title: "Science traverse", detail: "Two astronauts collecting samples near a pit 4 m deep" },
+  { id: "i3-alert", kind: "lower", icon: "alert", level: "alert", fromS: 8.0, toS: 19.6, title: "FALL DETECTED", detail: "Astronaut in the pit, suit breached: pressure falling" },
+  { id: "i3-coords", kind: "coords", fromS: 8.5, toS: 19.6, ...DIAZ_CANO },
   {
     id: "i3-vitals",
     kind: "vitals",
-    fromS: 11,
-    toS: 24.5,
+    fromS: 8.5,
+    toS: 19.6,
     title: "ASTRONAUT · SUIT BREACH",
     keys: [
-      { atS: 11, o2Pct: 96, pao2Kpa: 13.1, co2Pa: 150, batteryWh: 800 },
-      { atS: 17, o2Pct: 88, pao2Kpa: 12.4, co2Pa: 200, batteryWh: 798 },
-      { atS: 24, o2Pct: 76, pao2Kpa: 11.6, co2Pa: 260, batteryWh: 796 },
+      { atS: 8.5, o2Pct: 96, pao2Kpa: 13.1, co2Pa: 150, batteryWh: 800 },
+      { atS: 14.0, o2Pct: 86, pao2Kpa: 12.3, co2Pa: 205, batteryWh: 798 },
+      { atS: 19.5, o2Pct: 76, pao2Kpa: 11.6, co2Pa: 260, batteryWh: 796 },
     ],
     events: [
-      { atS: 12, text: "Fall detected by the suit sensors" },
-      { atS: 15, text: "Suit pressure dropping" },
-      { atS: 20, text: "SUIT.HEALTH computing time to hypoxia" },
+      { atS: 9.5, text: "Fall detected by the suit sensors" },
+      { atS: 12.5, text: "Suit pressure dropping" },
+      { atS: 16.0, text: "SUIT.HEALTH computing time to hypoxia" },
     ],
   },
-  { id: "i3-agent", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 12.5, toS: 23, text: "Fall detected. Suit pressure is dropping. Computing the time to hypoxia." },
+  { id: "i3-agent", kind: "voice", who: "agent", speaker: "SUIT.HEALTH", fromS: 10.0, toS: 19.5, text: "Fall detected. Suit pressure is dropping. Computing the time to hypoxia." },
+  ...subs("s3", [
+    [0.4, 6.8, "Now watch a live emergency. While collecting rock samples near the 4-meter pit, an astronaut slips and falls to the bottom."],
+    [6.8, 13.4, "The suit suffers a breach: pressure drops immediately and suit sensors fire an automatic fall alert with exact coordinates."],
+    [13.4, 19.6, "SUIT.HEALTH starts tracking the leak in real time and calculates how many minutes remain before hypoxia."],
+  ]),
 ];
 
 /** Convoy and drone launch: the dispatch seen from the air. */
 export const INTRO_S4: OverlayItem[] = [
-  { id: "i4-l1", kind: "lower", icon: "drone", fromS: 0.5, toS: 10, title: "Drones climb and fly ahead", detail: "drone-1 and drone-2 head for the pit at 22 m and 28 m" },
-  { id: "i4-d1", kind: "voice", who: "agent", speaker: "ROBOT.drone-1", fromS: 1.5, toS: 11, text: "Climbing to 22 m. Heading to the pit, 25 m standoff." },
-  { id: "i4-l2", kind: "lower", icon: "rescue", fromS: 12, toS: 29.5, title: "rescue-1 drives to the pit", detail: "1.7 km of terrain with the rescue robot in the rear bay; the wheels raise dust" },
-  { id: "i4-r1", kind: "voice", who: "agent", speaker: "ROBOT.rescue-1", fromS: 13, toS: 24, text: "Driving to the pit. Slope under the 25 degree limit, 15 m keep-out respected." },
-  { id: "i4-g", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 19, toS: 28, text: "Convoy route approved. Drones on overwatch." },
+  { id: "i4-l1", kind: "lower", icon: "drone", fromS: 0.4, toS: 8.0, title: "Drones climb and fly ahead", detail: "drone-1 and drone-2 head for the pit at 22 m and 28 m" },
+  { id: "i4-d1", kind: "voice", who: "agent", speaker: "ROBOT.drone-1", fromS: 1.0, toS: 8.2, text: "Climbing to 22 m. Heading to the pit, 25 m standoff." },
+  { id: "i4-l2", kind: "lower", icon: "rescue", fromS: 8.4, toS: 17.6, title: "rescue-1 drives to the pit", detail: "1.7 km of terrain with the rescue robot in the rear bay; the wheels raise dust" },
+  { id: "i4-r1", kind: "voice", who: "agent", speaker: "ROBOT.rescue-1", fromS: 9.0, toS: 17.6, text: "Driving to the pit. Slope under the 25 degree limit, 15 m keep-out respected." },
+  ...subs("s4", [
+    [0.4, 8.5, "Both drones climb to 22 and 28 meters to cover the pit from a safe 25-meter standoff, streaming aerial overwatch."],
+    [8.5, 17.6, "Below them, rescue-1 crosses 1.7 kilometers of Martian terrain along its A-star route, kicking up dust on its way to the pit."],
+  ]),
 ];
 
 /** Satellite alert: what the base sees when the storm front is reported. */
 const STORM_ALERT: OverlayItem[] = [
-  { id: "t1-alert", kind: "lower", icon: "storm", level: "alert", fromS: 0.5, toS: 15.5, title: "DUST STORM ALERT", detail: "Opacity rising: walking back to the base is NO-GO" },
-  { id: "t1-weather", kind: "voice", who: "agent", speaker: "WEATHER-RAD", fromS: 2.2, toS: 9, text: "Dust storm front reported. Opacity is rising." },
-  { id: "t1-base", kind: "voice", who: "agent", speaker: "BASE", fromS: 4.2, toS: 12, text: "Decision: rescue the astronaut with rescue-1 and the rescue robot." },
-  { id: "t1-guard", kind: "voice", who: "guardian", speaker: "GUARDIAN", fromS: 6.2, toS: 14, text: "rescue-1 dispatch allowed. Slope and keep-out checked." },
-  { id: "t1-drones", kind: "voice", who: "agent", speaker: "GUARDIAN", fromS: 10.2, toS: 16, text: "Drones launched for overwatch, 25 m or more from the crew." },
-  { id: "t1-coords", kind: "coords", fromS: 3, toS: 15.5, ...DIAZ_CANO },
-  { id: "t1-forecast", kind: "forecast", fromS: 4.5, toS: 15.5, kicker: "STORM NOWCASTER", title: "Dust opacity forecast, next 3 sols", caption: "Median, 80 % band and the storm level; the verdict applies the EVA limits." },
+  { id: "t1-alert", kind: "lower", icon: "storm", level: "alert", fromS: 0.4, toS: 13.6, title: "DUST STORM ALERT", detail: "Opacity rising: walking back to the base is NO-GO" },
+  { id: "t1-weather", kind: "voice", who: "agent", speaker: "WEATHER-RAD", fromS: 1.5, toS: 12.5, text: "Dust storm front reported over the next three sols. Walking back to base is NO-GO." },
+  { id: "t1-coords", kind: "coords", fromS: 2.0, toS: 13.6, ...DIAZ_CANO },
+  { id: "t1-forecast", kind: "forecast", fromS: 2.5, toS: 13.6, kicker: "STORM NOWCASTER", title: "Dust opacity forecast, next 3 sols", caption: "Median, 80 % band and the storm level; the verdict applies the EVA limits." },
+  ...subs("t1", [
+    [0.4, 7.0, "At the same time, WEATHER-RAD and our Storm Nowcaster forecast a dust front arriving over the next three sols."],
+    [7.0, 13.6, "Dust opacity is climbing fast: walking back to base switches to NO-GO, making robotic extraction the only safe option."],
+  ]),
 ];
 
 /** In the storm: the helmet view of the astronaut who walks to the rescue vehicle. */
 const STORM_HELMET: OverlayItem[] = [
-  { id: "t2-visor", kind: "visor", fromS: 0, toS: 12, label: "" },
-  { id: "t2-lower", kind: "lower", icon: "storm", level: "alert", fromS: 0.5, toS: 11.5, title: "DUST STORM AT FULL STRENGTH", detail: "Drones grounded. Floodlights on at rescue-1." },
-  { id: "t2-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · HELMET", fromS: 1, toS: 11.5, text: "Visibility is very low. Walking to rescue-1 by its floodlights, with the second astronaut beside me." },
+  { id: "t2-visor", kind: "visor", fromS: 0, toS: 10, label: "" },
+  { id: "t2-lower", kind: "lower", icon: "storm", level: "alert", fromS: 0.4, toS: 9.6, title: "DUST STORM AT FULL STRENGTH", detail: "Drones grounded. Floodlights on at rescue-1." },
+  { id: "t2-crew", kind: "voice", who: "crew", speaker: "ASTRONAUT · HELMET", fromS: 0.8, toS: 9.6, text: "Visibility is very low. Walking to rescue-1 by its floodlights." },
+  ...subs("t2", [
+    [0.4, 5.2, "The dust storm hits full strength. Both drones land automatically as dust exceeds their flight limit."],
+    [5.2, 9.6, "From inside the helmet, visibility drops near zero—only rescue-1's floodlights guide the crew through the dust."],
+  ]),
 ];
 
 const mlCard = (id: string, n: number, title: string, subtitle: string, bullets: string[], note: string, icon: string, bulletIcons: string[]): OverlayItem[] => [
@@ -759,8 +816,8 @@ const ML_MODELS: OverlayItem[] = [
     id: "ml-all",
     kind: "grid",
     cols: 3,
-    fromS: 0.5,
-    toS: 32,
+    fromS: 0.4,
+    toS: 21.6,
     kicker: "3 CUSTOM ML MODELS",
     title: "Trained on real NASA data",
     chips: [
@@ -769,23 +826,32 @@ const ML_MODELS: OverlayItem[] = [
       { icon: "vein", label: "Mineral Vein Detector", detail: "Where to drill: DINOv2-small features flag bright veins in 117 audited Curiosity photos. ROC-AUC 0.85, precision 0.79, recall 0.66. A visual candidate only: minerals need ChemCam or CheMin." },
     ],
   },
+  ...subs("ml1", [
+    [0.4, 7.5, "We also trained three custom ML models on real Curiosity data: Hydration Prospector maps subsurface water from 1,567 neutron stops and orbital maps."],
+    [7.5, 14.8, "Storm Nowcaster reads REMS pressure tides to forecast dust storms 1 to 3 sols ahead, tested on the Mars Year 34 global storm."],
+    [14.8, 21.6, "And Mineral Vein Detector uses DINOv2 vision to flag ancient-water mineral veins in real rover photos, showing where to drill."],
+  ]),
 ];
 
 const CLOSING: OverlayItem[] = [
-  PATCH("closing-patch", 0.3, 14),
-  SUPPORTERS("closing-logos", 1.5, 14),
+  PATCH("closing-patch", 0.3, 11.8),
+  SUPPORTERS("closing-logos", 1.0, 11.8),
   {
     id: "closing",
     kind: "card",
     side: "center",
-    fromS: 0.5,
-    toS: 14,
+    fromS: 0.4,
+    toS: 11.8,
     kicker: "TANGO HORIZON",
     icon: "rocket",
     title: "SAFETY, AUTONOMY, VOICE",
     subtitle: "tangohorizon.vercel.app",
     note: "github.com/agustindiazcano/nasa-mars-tango-horizon · NASA Space Apps Challenge, Buenos Aires",
   },
+  ...subs("e1", [
+    [0.4, 6.2, "Real NASA and USGS data, real Martian physics, three custom ML models, fourteen AI agents under verified safety, and full voice control."],
+    [6.2, 11.6, "Tango Horizon: safety, autonomy, and voice to keep humanity alive on Mars. Try it live at tangohorizon.vercel.app."],
+  ]),
 ];
 
 export const DEMO_SCENES: readonly SceneDef[] = [
@@ -793,11 +859,11 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "C0",
     nameKey: "scene.c0",
     startS: 0,
-    durationS: 14,
+    durationS: 10,
     layer: "optical",
     segments: [
-      { fromS: 0, kind: "orbit", target: "launch-site", radius: 260, height: 60, startRad: -1.2, speed: 0.07, lookAboveM: 90 },
-      { fromS: 7, kind: "aerial", target: "launch-site", offset: { x: 150, y: 25, z: -190 }, lookAboveM: 110 },
+      { fromS: 0, kind: "orbit", target: "launch-site", radius: 260, height: 60, startRad: -1.2, speed: 0.08, lookAboveM: 90 },
+      { fromS: 5, kind: "aerial", target: "launch-site", offset: { x: 150, y: 25, z: -190 }, lookAboveM: 110 },
     ],
     overlay: COVER,
   },
@@ -805,10 +871,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "P0",
     nameKey: "scene.p0",
     startS: 20,
-    durationS: 11,
+    durationS: 10,
     segments: [
       { fromS: 0, kind: "orbit", target: "base", radius: 95, height: 60, speed: 0.12, lookAboveM: 2 },
-      { fromS: 5.5, kind: "aerial", target: "rover-1", offset: { x: 16, y: 5, z: 14 }, lookAboveM: 1.2 },
+      { fromS: 5, kind: "aerial", target: "rover-1", offset: { x: 16, y: 5, z: 14 }, lookAboveM: 1.2 },
     ],
     overlay: PROBLEM,
   },
@@ -816,10 +882,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "A1",
     nameKey: "scene.a1",
     startS: 0,
-    durationS: 28,
+    durationS: 18,
     segments: [
-      { fromS: 0, kind: "orbit", target: "base", radius: 120, height: 70, speed: 0.06, lookAboveM: 2 },
-      { fromS: 14, kind: "aerial", target: "launch-site", offset: { x: 240, y: 40, z: -210 }, lookAboveM: 95 },
+      { fromS: 0, kind: "orbit", target: "base", radius: 120, height: 70, speed: 0.07, lookAboveM: 2 },
+      { fromS: 10, kind: "aerial", target: "launch-site", offset: { x: 240, y: 40, z: -210 }, lookAboveM: 95 },
     ],
     overlay: ARCHITECTURE,
   },
@@ -849,10 +915,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.q1",
     stormTau: STORM_TAU_FULL,
     startS: 0,
-    durationS: 30,
+    durationS: 14,
     segments: [
-      { fromS: 0, kind: "orbit", target: "rover-1", radius: 16, height: 5, speed: 0.12, lookAboveM: 1.2 },
-      { fromS: 15, kind: "orbit", target: "base", radius: 90, height: 35, speed: 0.07, lookAboveM: 3 },
+      { fromS: 0, kind: "orbit", target: "rover-1", radius: 16, height: 5, speed: 0.14, lookAboveM: 1.2 },
+      { fromS: 7, kind: "orbit", target: "base", radius: 90, height: 35, speed: 0.08, lookAboveM: 3 },
     ],
     overlay: PREDICTIVE_RAG,
   },
@@ -860,7 +926,7 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "U1",
     nameKey: "scene.u1",
     startS: 0,
-    durationS: 48,
+    durationS: 36,
     showHud: true,
     pov: "1st",
     segments: [
@@ -873,10 +939,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "G1",
     nameKey: "scene.g1",
     startS: 0,
-    durationS: 37,
+    durationS: 26,
     segments: [
       { fromS: 0, kind: "orbit", target: "base", radius: 110, height: 55, speed: 0.05, lookAboveM: 2 },
-      { fromS: 19, kind: "aerial", target: "rover-1", offset: { x: 18, y: 6, z: 16 }, lookAboveM: 1.2 },
+      { fromS: 13, kind: "aerial", target: "rover-1", offset: { x: 18, y: 6, z: 16 }, lookAboveM: 1.2 },
     ],
     overlay: DECISIONS,
   },
@@ -902,11 +968,11 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.v1",
     stormTau: STORM_TAU,
     startS: 55,
-    durationS: 22,
+    durationS: 14,
     segments: [
       { fromS: 0, kind: "orbit", target: "crew-2", radius: 12, height: 3, speed: 0.2, lookAboveM: 1.2 },
-      { fromS: 6, kind: "follow", target: "rescue-1", offset: { x: 12, y: 3.5, z: 11 }, lookAboveM: 1.2 },
-      { fromS: 14, kind: "follow", target: "drone-1", offset: { x: 9, y: 4, z: 11 }, lookAboveM: 0 },
+      { fromS: 4.5, kind: "follow", target: "rescue-1", offset: { x: 12, y: 3.5, z: 11 }, lookAboveM: 1.2 },
+      { fromS: 9.5, kind: "follow", target: "drone-1", offset: { x: 9, y: 4, z: 11 }, lookAboveM: 0 },
     ],
     overlay: VOICE_RESCUE,
   },
@@ -933,17 +999,12 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.l1",
     stormTau: STORM_TAU,
     startS: 72,
-    durationS: 46,
+    durationS: 26,
     hideLabels: true,
     segments: [
       { fromS: 0, kind: "aerial", target: "launcher-1", offset: { x: -12, y: 5, z: 16 }, lookAboveM: 3 },
-      { fromS: 4.4, kind: "follow", target: "pod", offset: { x: 30, y: 10, z: 26 }, lookAboveM: 0 },
-      // Side view of the landing point: the canopy comes down while SALERNO runs to it.
-      { fromS: 13, kind: "aerial", target: ["pod-target", "pod-runner"], offset: rescueSideOffset(24, 12, -1), lookAboveM: 2 },
-      // Pick-up and carry, side-on.
-      { fromS: 22, kind: "follow", target: "pod-runner", offset: rescueSideOffset(10, 5, -1), lookAboveM: 0.8 },
-      // Down at the casualty: the pod set beside him and connected.
-      { fromS: 35, kind: "aerial", target: "crew-3", offset: rescueSideOffset(7, 6, -1), lookAboveM: 0.2 },
+      // Follow the pod continuously through flight, parachute descent, touchdown and SALERNO approaching in the same shot.
+      { fromS: 4.4, kind: "follow", target: "pod", offset: rescueSideOffset(22, 8, -1), lookAboveM: 1.2 },
     ],
     overlay: LIFE_SUPPORT,
   },
@@ -951,10 +1012,10 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "H1",
     nameKey: "scene.h1",
     startS: 52,
-    durationS: 36,
+    durationS: 22,
     segments: [
-      { fromS: 0, kind: "orbit", target: "crew-2", radius: 12, height: 3, speed: 0.15, lookAboveM: 1.2 },
-      { fromS: 18, kind: "aerial", target: "pit", offset: { x: 10, y: 9, z: 10 }, lookAboveM: -2 },
+      { fromS: 0, kind: "orbit", target: "crew-2", radius: 12, height: 3, speed: 0.16, lookAboveM: 1.2 },
+      { fromS: 11, kind: "aerial", target: "pit", offset: { x: 10, y: 9, z: 10 }, lookAboveM: -2 },
     ],
     overlay: HEALTH,
   },
@@ -990,7 +1051,7 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.ml1",
     stormTau: STORM_TAU_FULL,
     startS: 20,
-    durationS: 33,
+    durationS: 22,
     layer: "hydration",
     segments: [{ fromS: 0, kind: "orbit", target: "base", radius: 520, height: 420, speed: 0.03, lookAboveM: 0 }],
     overlay: ML_MODELS,
@@ -999,13 +1060,13 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     id: "T1",
     nameKey: "scene.t1",
     startS: 58,
-    durationS: 16,
+    durationS: 14,
     layer: "optical",
     segments: [
       // Satellite-style top view: base, then the pit, then both at once.
       { fromS: 0, kind: "aerial", target: "base", offset: { x: 0, y: 190, z: 2 }, lookAboveM: 0 },
-      { fromS: 5, kind: "aerial", target: "rescue-site", offset: { x: 0, y: 190, z: 2 }, lookAboveM: 0 },
-      { fromS: 10, kind: "aerial", target: ["base", "rescue-site"], offset: { x: 0, y: 1250, z: 2 }, lookAboveM: 0 },
+      { fromS: 4.5, kind: "aerial", target: "rescue-site", offset: { x: 0, y: 190, z: 2 }, lookAboveM: 0 },
+      { fromS: 9, kind: "aerial", target: ["base", "rescue-site"], offset: { x: 0, y: 1250, z: 2 }, lookAboveM: 0 },
     ],
     overlay: STORM_ALERT,
   },
@@ -1015,7 +1076,7 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     pov: "1st",
     startS: 226,
     stormTau: STORM_TAU_FULL,
-    durationS: 12,
+    durationS: 10,
     segments: [
       // Helmet view looking at rescue-1 only: the towing itself is filmed side-on in S6.
       { fromS: 0, kind: "aerial", target: "crew-2", offset: { x: 0, y: 1.6, z: 0 }, lookAt: "rescue-1", lookAboveM: 1.2 },
@@ -1027,27 +1088,25 @@ export const DEMO_SCENES: readonly SceneDef[] = [
     nameKey: "scene.e1",
     stormTau: STORM_TAU_FULL,
     startS: 0,
-    durationS: 15,
+    durationS: 12,
     segments: [{ fromS: 0, kind: "aerial", target: "launch-site", offset: { x: 150, y: 25, z: -190 }, lookAboveM: 110 }],
     overlay: CLOSING,
   },
 ];
 
 /**
- * Scenes of the explained video in play order; the older takes stay selectable one by one. Left out because they
- * repeat another take: `F1` (capabilities, merged into `K1`), `O1` (map, shown in `S2`), `R1` (rescue summary, the
- * rescue itself is shown), `L0` (pod decision, shown in `G1` and `L1`) and `M1`-`M3` (models, shown together in `ML1`). `T2` keeps only
- * the helmet view and plays before `S6`, which films the towing side-on.
+ * Scenes of the explained video in play order (6 min 00 s total); older takes stay selectable one by one.
+ * Left out of Play all because they repeat another take: `K1`/`F1` (capabilities shown in action), `W1` (repeats `A1`
+ * graph and `U1` drone order), `O1` (map shown in `S2`), `R1` (rescue summary), `L0` (pod flow) and `M1`-`M3` (shown
+ * together in `ML1`). `T2` keeps only the helmet view and plays before `S6`, which films the towing side-on.
  */
 export const DECK_ORDER: readonly string[] = [
-  // Opening
-  "C0", "K1", "P0",
-  // The world: the base and where everyone is (the rocket pad is only the cover, `C0`)
-  "S1", "S2",
-  // The AI team, direct control and voice orders
-  "A1", "U1", "W1", "G1",
-  // The rescue, from the accident to the extraction
+  // Act I: Hook, problem and world
+  "C0", "P0", "S1", "S2",
+  // Act II: Multi-agent AI, voice in helmet, and MAGI-style 3-model GUARDIAN safety
+  "A1", "U1", "G1",
+  // Act III: Live autonomous rescue in a dust storm
   "S3", "H1", "V1", "T1", "S4", "L1", "S5", "T2", "S6", "S7",
-  // Models and standards, then the close
+  // Act IV: Predictive RAG, custom ML models, and closing
   "Q1", "ML1", "E1",
 ];

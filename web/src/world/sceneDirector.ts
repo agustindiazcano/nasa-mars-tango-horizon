@@ -1,6 +1,7 @@
 import { STORM_TAU, STORM_TAU_FULL } from "./stormTau";
 import type { LayerId } from "@th/shared";
 import { DEMO_SCENES, DECK_ORDER, INTRO_S1, INTRO_S2, INTRO_S3, INTRO_S4, RESCUE_DIALOGUE_S5, RESCUE_DIALOGUE_S6, RESCUE_DIALOGUE_S7 } from "../demo/demoScenes";
+import { REEL_SCENES } from "../demo/reelScenes";
 import type { OverlayItem } from "../demo/overlays";
 import { clampAboveTerrain, type Vec3 } from "./cinematicCams";
 import { rescueSideOffset } from "./rescueScenario";
@@ -83,11 +84,9 @@ const CORE_SCENES: readonly SceneDef[] = [
     id: "S1",
     nameKey: "scene.s1",
     startS: 0,
-    durationS: 20,
+    durationS: 14,
     segments: [
-      { fromS: 0, kind: "orbit", target: "base", radius: 95, height: 60, speed: 0.07, lookAboveM: 2 },
-      // From the base apron toward the Starship on its pad, 1.1 km east-north-east.
-      { fromS: 12, kind: "aerial", target: "launch-site", offset: { x: 720, y: 60, z: -580 }, lookAboveM: 95 },
+      { fromS: 0, kind: "orbit", target: "base", radius: 95, height: 60, speed: 0.08, lookAboveM: 2 },
     ],
     overlay: INTRO_S1,
   },
@@ -95,10 +94,9 @@ const CORE_SCENES: readonly SceneDef[] = [
     id: "S2",
     nameKey: "scene.s2",
     startS: 20,
-    durationS: 30,
+    durationS: 18,
     segments: [
       { fromS: 0, kind: "orbit", target: ["base", "rescue-site"], radius: 900, height: 700, speed: 0.04 },
-      { fromS: 15, kind: "aerial", target: "rescue-site", offset: { x: 45, y: 40, z: 55 }, lookAboveM: 1 },
     ],
     overlay: INTRO_S2,
   },
@@ -106,11 +104,11 @@ const CORE_SCENES: readonly SceneDef[] = [
     id: "S3",
     nameKey: "scene.s3",
     startS: 45,
-    durationS: 25,
+    durationS: 20,
     segments: [
       { fromS: 0, kind: "orbit", target: "crew-2", radius: 9, height: 2.4, speed: 0.3, lookAboveM: 1.2 },
-      { fromS: 8, kind: "follow", target: "rover-1", offset: { x: 11, y: 4.5, z: 12 }, lookAboveM: 1.5 },
-      { fromS: 16, kind: "aerial", target: "pit", offset: { x: 7, y: 6, z: 7 }, lookAboveM: -1 },
+      { fromS: 6.5, kind: "follow", target: "rover-1", offset: { x: 11, y: 4.5, z: 12 }, lookAboveM: 1.5 },
+      { fromS: 12.5, kind: "aerial", target: "pit", offset: { x: 7, y: 6, z: 7 }, lookAboveM: -1 },
     ],
     overlay: INTRO_S3,
   },
@@ -118,10 +116,10 @@ const CORE_SCENES: readonly SceneDef[] = [
     id: "S4",
     nameKey: "scene.s4",
     startS: 60,
-    durationS: 30,
+    durationS: 18,
     segments: [
       { fromS: 0, kind: "follow", target: "drone-1", offset: { x: 10, y: 5, z: 12 }, lookAboveM: 0 },
-      { fromS: 12, kind: "follow", target: "rescue-1", offset: { x: -14, y: 6, z: 10 }, lookAboveM: 1.5 },
+      { fromS: 8, kind: "follow", target: "rescue-1", offset: { x: -14, y: 6, z: 10 }, lookAboveM: 1.5 },
     ],
     overlay: INTRO_S4,
   },
@@ -130,14 +128,14 @@ const CORE_SCENES: readonly SceneDef[] = [
     nameKey: "scene.s5",
     stormTau: STORM_TAU,
     startS: 204,
-    durationS: 22,
+    durationS: 18,
     hideLabels: true,
     segments: [
       { fromS: 0, kind: "follow", target: "rescue-1", offset: { x: 12, y: 2.5, z: 8 }, lookAboveM: 1.5 },
-      // The robot reverses out of the bay (132-137) and starts down the pit ramp.
-      { fromS: 7, kind: "follow", target: "rescue-bot-1", offset: { x: 9, y: 3, z: 9 }, lookAboveM: 0.6 },
+      // The robot reverses out of the bay and starts down the pit ramp.
+      { fromS: 6.5, kind: "follow", target: "rescue-bot-1", offset: { x: 9, y: 3, z: 9 }, lookAboveM: 0.6 },
       // Side-on, perpendicular to the pit ramp: the robot drives down to the casualty.
-      { fromS: 14, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(11, 4.5, -1), lookAboveM: 0 },
+      { fromS: 12.5, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(11, 4.5, -1), lookAboveM: 0 },
     ],
     overlay: RESCUE_DIALOGUE_S5,
   },
@@ -146,14 +144,14 @@ const CORE_SCENES: readonly SceneDef[] = [
     nameKey: "scene.s6",
     startS: 222,
     stormTau: STORM_TAU_FULL,
-    durationS: 30,
+    durationS: 26,
     hideLabels: true,
     segments: [
-      // At the ramp bottom: arm reaches, hooks the harness (142-152).
+      // At the ramp bottom: arm reaches, hooks the harness.
       { fromS: 0, kind: "orbit", target: "crew-3", radius: 6.5, height: 2.6, speed: 0.3, lookAboveM: 0.4 },
-      // Drag up the ramp (232-248): side-on, perpendicular to the pit ramp axis, robot and casualty in one frame.
-      { fromS: 10, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(9, 5, -1), lookAboveM: 0 },
-      { fromS: 22, kind: "aerial", target: "rescue-1", offset: { x: 12, y: 5, z: -12 }, lookAboveM: 1 },
+      // Drag up the ramp: side-on, perpendicular to the pit ramp axis, robot and casualty in one frame.
+      { fromS: 9.5, kind: "follow", target: "rescue-bot-1", offset: rescueSideOffset(9, 5, -1), lookAboveM: 0 },
+      { fromS: 20.5, kind: "aerial", target: "rescue-1", offset: { x: 12, y: 5, z: -12 }, lookAboveM: 1 },
     ],
     overlay: RESCUE_DIALOGUE_S6,
   },
@@ -162,14 +160,14 @@ const CORE_SCENES: readonly SceneDef[] = [
     nameKey: "scene.s7",
     startS: 246,
     stormTau: STORM_TAU_FULL,
-    durationS: 14,
+    durationS: 12,
     segments: [{ fromS: 0, kind: "aerial", target: "rescue-1", offset: { x: 25, y: 6, z: 30 }, lookAboveM: 2 }],
     overlay: RESCUE_DIALOGUE_S7,
   },
 ];
 
-/** Every scene: the original rescue takes followed by the explained-video scenes. */
-export const SCENES: readonly SceneDef[] = [...CORE_SCENES, ...DEMO_SCENES];
+/** Every scene: the original rescue takes followed by the explained-video scenes and vertical Reel scenes. */
+export const SCENES: readonly SceneDef[] = [...CORE_SCENES, ...DEMO_SCENES, ...REEL_SCENES];
 
 export interface ShotPose {
   pos: Vec3;
@@ -220,7 +218,7 @@ export function scenePose(scene: SceneDef, tRel: number, ctx: PoseContext): Shot
     const o = seg.offset ?? { x: 10, y: 6, z: 10 };
     pos = { x: tgt.x + o.x, y: tgt.y + o.y, z: tgt.z + o.z };
   }
-  pos.y = clampAboveTerrain(pos.y, ctx.heightAt(pos.x, pos.z));
+  pos.y = clampAboveTerrain(pos.y, ctx.heightAt(pos.x, pos.z), scene.pov === "1st" ? 1.2 : undefined);
   return { pos, target, segment };
 }
 
@@ -354,7 +352,8 @@ export class SceneDirector {
       this.smoothedTarget = { ...pose.target };
     } else {
       const k = 1 - Math.exp(-SMOOTH_RATE * Math.max(realDt, 0));
-      const kt = 1 - Math.exp(-TARGET_RATE * Math.max(realDt, 0));
+      const targetRate = cur.pov === "1st" ? 2.4 : TARGET_RATE;
+      const kt = 1 - Math.exp(-targetRate * Math.max(realDt, 0));
       const sp = this.smoothedPos as Vec3;
       const st = this.smoothedTarget as Vec3;
       sp.x += (pose.pos.x - sp.x) * k;
@@ -365,7 +364,7 @@ export class SceneDirector {
       st.z += (pose.target.z - st.z) * kt;
     }
     const sp = this.smoothedPos as Vec3;
-    sp.y = clampAboveTerrain(sp.y, ctx.heightAt(sp.x, sp.z));
+    sp.y = clampAboveTerrain(sp.y, ctx.heightAt(sp.x, sp.z), cur.pov === "1st" ? 1.2 : undefined);
     return { pos: { ...sp }, target: { ...(this.smoothedTarget as Vec3) } };
   }
 }
