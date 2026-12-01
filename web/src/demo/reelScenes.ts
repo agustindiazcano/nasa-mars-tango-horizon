@@ -13,31 +13,73 @@ const subs = (prefix: string, lines: readonly [number, number, string][]): Overl
 
 const REEL_MAGI_BACKUP = "BACKUP: AI Studio · Meta Muse · Offline (Local on Mars)";
 
+const REEL_NASA_LOGOS = (id: string, fromS: number, toS: number): OverlayItem => ({
+  id,
+  kind: "logos",
+  fromS,
+  toS,
+  heading: "IMPACT CATEGORY WINNER · BUENOS AIRES NODE",
+  footer: "NEARLY 450 PARTICIPANTS · 87 PROJECTS",
+  logos: [
+    { src: "/images/logos/nasa.png", name: "NASA" },
+    { src: "/images/logos/space-apps.png", name: "NASA Space Apps Challenge" },
+  ],
+});
+
 export const REEL_SCENES: readonly SceneDef[] = [
   {
     id: "R_C0",
     nameKey: "scene.c0",
     startS: 0,
-    durationS: 8,
+    durationS: 9,
     layer: "optical",
     segments: [
       { fromS: 0, kind: "orbit", target: "launch-site", radius: 240, height: 55, startRad: -1.1, speed: 0.09, lookAboveM: 92 },
     ],
     overlay: [
-      { id: "rc0-patch", kind: "image", place: "patch", fromS: 0.2, toS: 7.8, src: "/images/th-patch.png", caption: "Tango Horizon" },
+      { id: "rc0-patch", kind: "image", place: "patch", fromS: 0.2, toS: 8.8, src: "/images/th-patch.png", caption: "Tango Horizon" },
+      REEL_NASA_LOGOS("rc0-logos", 0.3, 8.8),
       {
         id: "rc0-card",
         kind: "card",
         side: "center",
         fromS: 0.3,
-        toS: 7.8,
-        kicker: "NASA SPACE APPS · IMPACT WINNER",
+        toS: 8.8,
+        kicker: "TANGO HORIZON · MARS AI",
         title: "MARS CAN'T WAIT FOR HOUSTON",
-        subtitle: "4–24 min radio delay · Voice-controlled multi-agent AI",
+        subtitle: "4–24 min radio delay · 100% voice-controlled multi-agent AI",
       },
       ...subs("rc0", [
-        [0.3, 4.0, "On Mars, a radio signal to Earth takes up to 24 minutes."],
-        [4.0, 7.8, "Tango Horizon is a voice-controlled multi-agent AI that runs a Mars base on its own."],
+        [0.3, 4.6, "Impact Category winner at NASA Space Apps Challenge Buenos Aires—out of 87 projects and nearly 450 participants."],
+        [4.6, 8.8, "On Mars, radio to Earth takes up to 24 minutes. Meet Tango Horizon: voice-controlled multi-agent AI."],
+      ]),
+    ],
+  },
+  {
+    id: "R_S2",
+    nameKey: "scene.s2",
+    startS: 20,
+    durationS: 6,
+    segments: [
+      { fromS: 0, kind: "orbit", target: ["base", "rescue-site"], radius: 900, height: 700, speed: 0.04 },
+    ],
+    overlay: [
+      {
+        id: "rs2-map",
+        kind: "map",
+        fromS: 0.2,
+        toS: 5.8,
+        kicker: "REAL NASA HIRISE · 1 M/PX",
+        title: "Gale Crater Live Tactical Map",
+        caption: "Mars Base Alpha, 4 astronauts, rovers, drones & A* rescue route",
+        callouts: [
+          { group: "base", atS: 0.4, toS: 2.0, label: "MARS BASE ALPHA" },
+          { group: "crew", atS: 2.0, toS: 3.8, label: "4 ASTRONAUTS" },
+          { group: "rescue", atS: 3.8, toS: 5.4, label: "FLEET & A* ROUTE" },
+        ],
+      },
+      ...subs("rs2", [
+        [0.3, 5.8, "Built on real NASA HiRISE laser data at 1 meter per pixel—tracking the base, 4 astronauts, rovers, and drones live."],
       ]),
     ],
   },
@@ -53,14 +95,14 @@ export const REEL_SCENES: readonly SceneDef[] = [
     ],
     overlay: [
       { id: "ru1-visor", kind: "visor", fromS: 0, toS: 14, label: "" },
-      { id: "ru1-v1", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 0.5, toS: 3.5, text: "Hide the menu, clear my visor." },
-      { id: "ru1-v2", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 3.6, toS: 6.5, text: "Show menu, open Fleet, switch to Spanish." },
-      { id: "ru1-v3", kind: "voice", who: "crew", speaker: "ASTRONAUT · VOICE", fromS: 6.8, toS: 9.8, text: "Back to English. Hands, lift the basalt rock." },
-      { id: "ru1-r1", kind: "voice", who: "agent", speaker: "ROBOT.rover-3", fromS: 9.8, toS: 13.8, text: "Driving to the rock. Lifting with the 4-joint arm." },
+      { id: "ru1-v1", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 0.4, toS: 3.6, text: "Open Fleet status." },
+      { id: "ru1-v2", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 3.8, toS: 6.8, text: "Switch interface to Spanish." },
+      { id: "ru1-v3", kind: "voice", who: "crew", speaker: "ASTRONAUT · NATURAL VOICE", fromS: 7.0, toS: 10.0, text: "Close panel. Hands, lift the basalt rock." },
+      { id: "ru1-r1", kind: "voice", who: "agent", speaker: "ROBOT.rover-3", fromS: 10.0, toS: 13.8, text: "Driving to the rock. Lifting with the 4-joint arm." },
       ...subs("ru1", [
-        [0.3, 4.8, "In pressurized gloves, the astronaut controls the entire UI in natural language—hiding or opening any panel."],
-        [4.8, 9.2, "One phrase switches the live interface between 5 languages and commands the robots."],
-        [9.2, 13.8, "No keyboards: the 4-joint robotic arm solves real-time geometry to lift a rock on command."],
+        [0.3, 4.8, "In pressurized gloves, the astronaut runs every menu and operation by natural voice—no keyboards."],
+        [4.8, 9.2, "One phrase opens any panel, switches the whole UI across 5 languages, and commands the robots."],
+        [9.2, 13.8, "The 4-joint robotic arm solves real-time geometry to drive over and lift a rock on command."],
       ]),
     ],
   },
@@ -149,8 +191,8 @@ export const REEL_SCENES: readonly SceneDef[] = [
         ],
       },
       ...subs("rs3", [
-        [0.3, 5.0, "Our health agent monitors every astronaut's vital signs in real time. Suddenly, a crew member falls into a 4-meter pit."],
-        [5.0, 9.8, "It detects the suit breach and falling oxygen instantly, alerting BASE to launch an autonomous rescue."],
+        [0.3, 5.0, "Our health agent monitors every astronaut's vitals in real time against NASA-STD-3001 standards in under 2 ms."],
+        [5.0, 9.8, "A crew member falls into a 4-meter pit: it detects the suit breach instantly and launches an autonomous rescue."],
       ]),
     ],
   },
@@ -221,6 +263,7 @@ export const REEL_SCENES: readonly SceneDef[] = [
     ],
     overlay: [
       { id: "re1-patch", kind: "image", place: "patch", fromS: 0.2, toS: 5.8, src: "/images/th-patch.png", caption: "Tango Horizon" },
+      REEL_NASA_LOGOS("re1-logos", 0.3, 5.8),
       {
         id: "re1-card",
         kind: "card",

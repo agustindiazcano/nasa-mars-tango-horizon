@@ -630,6 +630,30 @@ body.reel-mode #hud-root {
   width: min(100vw, 56.25vh);
   height: 100vh;
   overflow: hidden;
+  pointer-events: none;
+}
+/* In 9:16 Reel mode, hide the wide 16:9 desktop HUD panels so they never collide; show only the centered mobile modal when opened by voice. */
+body.reel-mode #hud-top,
+body.reel-mode #hud-left,
+body.reel-mode #hud-right,
+body.reel-mode #hud-crew,
+body.reel-mode #hud-bottom,
+body.reel-mode #hud-confirm {
+  display: none !important;
+}
+body.reel-mode #hud-modal {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  top: 20vh !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: 90% !important;
+  max-width: 90% !important;
+  max-height: 52vh !important;
+  overflow: hidden !important;
+  font-size: 13px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78);
 }
 .demo-overlay.reel-mode {
   left: 50%;
@@ -646,15 +670,61 @@ body.reel-mode #hud-root {
   height: 50px;
 }
 .demo-overlay.reel-mode .ov-image.patch {
-  top: 8vh;
+  top: 6vh;
 }
 .demo-overlay.reel-mode .ov-image.patch img {
-  height: 15vh;
+  height: 14vh;
 }
 .demo-overlay.reel-mode .ov-card.side-center {
-  top: 46%;
+  top: 38%;
   width: 90%;
-  padding: 16px 14px;
+  padding: 14px 14px;
+}
+.demo-overlay.reel-mode.has-logos.has-subtitle .ov-card.side-center {
+  top: 34%;
+}
+.demo-overlay.reel-mode .ov-logos {
+  width: 92%;
+  bottom: 26vh !important;
+}
+.demo-overlay.reel-mode .ov-logos-h {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--ok, #ffb36b);
+}
+.demo-overlay.reel-mode .ov-logos-row {
+  gap: 24px;
+  padding-top: 10px;
+}
+.demo-overlay.reel-mode .ov-logos-row img {
+  height: 74px;
+  max-width: 140px;
+}
+.demo-overlay.reel-mode .ov-logos-row figcaption b {
+  font-size: 14px;
+}
+.demo-overlay.reel-mode .ov-logos-foot {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  margin-top: 10px;
+}
+.demo-overlay.reel-mode .ov-map {
+  top: 12vh;
+  width: 92%;
+  max-width: 92%;
+  padding: 8px;
+}
+.demo-overlay.reel-mode .ov-map-canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.demo-overlay.reel-mode .ov-map-head .ov-title {
+  font-size: 18px;
+}
+.demo-overlay.reel-mode .ov-map-cap {
+  font-size: 13px;
 }
 .demo-overlay.reel-mode .ov-card.side-center .ov-title {
   font-size: clamp(24px, 3.6vh, 34px);

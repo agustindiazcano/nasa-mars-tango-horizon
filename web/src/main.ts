@@ -904,8 +904,9 @@ function runHelmetTour(t: number, playing: boolean, isReel = false): void {
   crew4Scripted = true;
   if (!playing) return;
   // Natural-language voice UI demo: hide HUD -> show HUD -> open Fleet section -> switch to Spanish -> back to English.
+  // In Reel mode, desktop side panels are hidden by CSS so we jump straight to opening Fleet -> Spanish -> English & close.
   const uiStep = isReel
-    ? t < 1.2 ? 0 : t < 3.4 ? 1 : t < 4.2 ? 2 : t < 5.2 ? 3 : t < 7.0 ? 4 : 5
+    ? t < 1.2 ? 0 : t < 4.2 ? 3 : t < 7.0 ? 4 : 5
     : t < 3.6 ? 0 : t < 5.6 ? 1 : t < 6.4 ? 2 : t < 8.0 ? 3 : t < 10.6 ? 4 : 5;
   if (uiStep !== u1Flags.uiStep) {
     u1Flags.uiStep = uiStep;

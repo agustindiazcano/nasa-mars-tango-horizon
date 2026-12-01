@@ -260,7 +260,7 @@ export class ScenePanel {
         ${canRec ? `<button class="scene-btn primary" data-scene-act="present-rec">● ${t("scene.record_play_all")}</button>` : ""}
       </div>
       <div class="scene-controls scene-big">
-        <button class="scene-btn" data-scene-act="present-reel">📱 Reel 9:16 (1:28)</button>
+        <button class="scene-btn" data-scene-act="present-reel">📱 Reel 9:16 (1:35)</button>
         ${canRec ? `<button class="scene-btn" data-scene-act="present-reel-rec">● Record Reel 9:16</button>` : ""}
       </div>
       <div class="scene-list">${rows}</div>
