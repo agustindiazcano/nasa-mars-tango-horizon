@@ -91,16 +91,16 @@ const CAPABILITIES: OverlayItem[] = [
     chips: [
       { icon: "mic", label: "Hands-free voice", detail: "5 languages, local emergency intents under 5 ms, radio tones" },
       { icon: "brain", label: "Autonomous orchestration", detail: "BASE, five specialists and one agent per robot run the whole base" },
-      { icon: "shield", label: "GUARDIAN safety", detail: "Hard rules, an AI judge and a three-model vote" },
+      { icon: "shield", label: "GUARDIAN safety", detail: "Hard rules, an AI judge and a three-model vote; an offline engine if every cloud model fails" },
       { icon: "rescue", label: "Autonomous rescue", detail: "Started by voice or by suit, rover and storm alarms" },
       { icon: "pod", label: "Life-support pod", detail: "8 kg ballistic pod: oxygen, CO2 scrubber and battery" },
       { icon: "heart", label: "Predictive health (RAG)", detail: "Trends, time to breach and warning score, with NASA-STD-3001 citations" },
       { icon: "book", label: "RAG over NASA standards", detail: "1,047 chunks in under 2 ms feed health, fault and weather warnings, with page citations" },
       { icon: "wrench", label: "Operations monitoring", detail: "Predictive maintenance of suit, rovers, base power and ISRU: fault codes and remaining life" },
-      { icon: "satellite", label: "GPS-denied navigation", detail: "Map matching, UWB ranging, VIO and flash LiDAR" },
-      { icon: "eye", label: "Camera vision", detail: "Helmet, rover and drone cameras read by vision models" },
+      { icon: "route", label: "Routes without GPS", detail: "A* routes by slope, energy and dose; map matching, UWB ranging and flash LiDAR" },
+      { icon: "eye", label: "Vision and robot arm", detail: "Helmet, rover and drone cameras read by vision models; 4-DOF arm with inverse kinematics" },
       { icon: "flask", label: "3 custom ML models", detail: "Water, dust storms and mineral veins from NASA data" },
-      { icon: "map", label: "Map and 6 terrain layers", detail: "NASA and USGS style cartography; phone laser pointer" },
+      { icon: "map", label: "NASA data on 6 map layers", detail: "HiRISE, CTX, CRISM, DAN, REMS and more; the phone works as a laser pointer" },
     ],
   },
 ];
@@ -610,7 +610,7 @@ export const INTRO_S2: OverlayItem[] = [
     toS: 14.5,
     kicker: "THE ZONE",
     title: "Where everyone is",
-    caption: "Base, science traverse site, rovers, drones and the four astronauts, live on the NASA and USGS style map",
+    caption: "Base, science traverse site, rovers, drones and the four astronauts, live on the NASA and USGS style map · rescue-1 route found by A* over the terrain slope grid",
   },
   {
     id: "i2-crew",
@@ -1010,16 +1010,20 @@ export const DEMO_SCENES: readonly SceneDef[] = [
   },
 ];
 
-/** Scenes of the explained video in play order; the older takes stay selectable one by one. */
+/**
+ * Scenes of the explained video in play order; the older takes stay selectable one by one. Left out because they
+ * repeat another take: `F1` (capabilities, merged into `K1`), `O1` (map, shown in `S2`), `R1` (rescue summary, the
+ * rescue itself is shown), `L0` (pod decision, shown in `G1` and `L1`) and `M1`-`M3` (models, shown together in `ML1`).
+ */
 export const DECK_ORDER: readonly string[] = [
   // Opening
   "C0", "K1", "P0",
   // The world: the base and where everyone is (the rocket pad is only the cover, `C0`)
   "S1", "S2",
   // The AI team, direct control and voice orders
-  "A1", "U1", "W1", "G1", "F1",
+  "A1", "U1", "W1", "G1",
   // The rescue, from the accident to the extraction
-  "S3", "H1", "V1", "T1", "O1", "S4", "R1", "L0", "L1", "T2", "S5", "S6", "S7",
+  "S3", "H1", "V1", "T1", "S4", "L1", "T2", "S5", "S6", "S7",
   // Models and standards, then the close
-  "Q1", "M1", "M2", "M3", "ML1", "E1",
+  "Q1", "ML1", "E1",
 ];
