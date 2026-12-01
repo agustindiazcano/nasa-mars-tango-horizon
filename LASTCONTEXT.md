@@ -2,20 +2,18 @@
 
 **Date:** 2026-12-01 (Argentina)
 
-## Work done (branch `fix/deck-duplicates-pod-pickup`, on top of PR #81)
+## Work done (branch `feat/video-trim-subtitles-magi`, stacked on `fix/deck-duplicates-pod-pickup`)
 
-- Deck (`demoScenes.ts` `DECK_ORDER`): dropped the takes that repeat another one: `F1` (its unique chips moved into `K1`), `O1` (map; `S2` caption names the A* route), `R1` (rescue summary), `L0` (pod decision, already in `G1` and `L1`), `M1`-`M3` (shown together in `ML1`). The scenes stay selectable one by one. Play all is now about 9 min 47 s.
-- `H1` vitals continue from `S3` (76 %) and end near the `L1` start (41 %).
-- `L1` (46 s): SALERNO (`crew-2`) runs to the pod landing point, picks the pod up, carries it down the pit ramp and sets it beside the casualty, who is connected to it (`world/podPickup.ts`, schedule in `POD_PICKUP`). The landed pod gets a ground ring and a `LIFE-SUPPORT POD` tag; `PodBallistics.hold` and `rest` place it. Takes from scenario 118 s to 240 s show the delivered pod in the pit. `crew.place` accepts `run`.
-- Rescue towing filmed once, side-on: `S5` and `S6` follow the robot perpendicular to the pit ramp (`rescueSideOffset`), `T2` keeps only the helmet view (12 s) and plays before `S6`. The repeated towing photo was removed from `S5` and `S6`. New `SceneDef.hideLabels` hides the world name tags in `L1`, `S5`, `S6`.
-
-- `S2` map ("Where everyone is", now 0.4-18 s): map callouts (`MapItem.callouts`, `hud/mapCallouts.ts`) introduce the base, the four astronauts, the traverse site, the rovers, the drones and the rescue vehicle in turn, with pulsing rings on every member and a label placed where it covers none of them. The crew grid follows at 18.4 s.
+- **Cinema subtitles + `CC` toggle:** Added `kind: "subtitle"` in `web/src/demo/overlays.ts`, `web/src/demo/overlayLayer.ts`, and `web/src/demo/overlay.css` (solid dark bar at bottom center, lifting voice bubbles, lower-thirds, and cover/closing logos cleanly above it). Added `CC Subtitles (EN · key C)` toggle in `web/src/hud/scenePanel.ts` and wired it in `web/src/main.ts`.
+- **Evangelion MAGI-style 3-model consensus board (`G1`):** Added `magi` triangle layout to `DecisionItem` (`overlayLayer.ts` + `overlay.css`), displaying `MODEL 1 · Gemini 4 Carbon`, `MODEL 2 · Gemini 4 Argon`, and `MODEL 3 · Meta Muse Wonder` in a triangle around the central `ORCHESTRATOR` (`BASE · GUARDIAN`) with an explicit `BACKUP: AI Studio · Meta Muse · Offline Rule Engine` bar. Both `G1` cases (`ALLOW` unanimous and `ASK HUMAN` on high-confidence dissent) animate node-by-node.
+- **Trimmed `DECK_ORDER` (9:47 → 6:20, 20 scenes):** Updated `web/src/demo/demoScenes.ts` and `web/src/world/sceneDirector.ts` to `C0, P0, S1, S2, A1, U1, G1, S3, H1, V1, T1, S4, L1, S5, T2, S6, S7, Q1, ML1, E1` (380 s). Removed `K1`, `W1`, the duplicate crew grid in `S2`, the repeated rocket cut in `S1`, and duplicate BASE dispatches in `H1` and `T1`. Added synced plain-English subtitles across all 20 scenes while keeping `U1` (`uiTourScript.ts`) and `L1` (`POD_PICKUP`) animations intact.
+- **Updated presentation scripts:** Rewrote `docs/slides/VIDEO_SCRIPT_6MIN.md` (100 % English, synced to the 6:20 `DECK_ORDER`) and updated `docs/slides/PRESENTATION_SCRIPT_3MIN.md` (SALERNO, 1.7 km, 3-model vote).
 
 ## Decisions
 
-- Cameras of `L1`, `S5`, `S6` sit on the `-1` side of the pit axis: on the other side the large rocks around the pit block the view.
-- The runner speed is derived from the distance so the pick-up stays at about 21 s and the set-down at 39 s; the `L1` captions and vitals are keyed to that schedule.
+- Kept `U1` at 36 s and `L1` at 46 s so `uiTourScript.ts` (drone arrival at 31 s) and `POD_PICKUP` (SALERNO set-down at 39 s, connect at 41 s) stay physically synced without rewriting their choreography.
+- Removed academic jargon and avoided the word "deterministic" in all on-screen overlays, subtitles, and scripts.
 
 ## State
 
-Committed and pushed; PR to `feat/obs-recording-full-deck` open. Checked live in Chrome: `L1` landing, carry and set-down, `S6` side-on drag, `S2` map callouts. Not checked: `S5` side shot, `T2` after the cut, the full Play all.
+Verified with `npm --workspace @th/web run typecheck` and `npm --workspace @th/web test` (42 files / 393 tests passing, including `overlays.test.ts` and `sceneDirector.test.ts`). Committed atomically and pushed to `origin/feat/video-trim-subtitles-magi`; PR opened against `fix/deck-duplicates-pod-pickup`. Live browser visual check of the new `G1` MAGI board and subtitle spacing remains in `B50`.
