@@ -29,7 +29,7 @@
 >
 > Mientras la tripulación opera, el sistema ejecuta **RAG en memoria en menos de 2 milisegundos** sobre estándares médicos **NASA-STD-3001** para predecir la salud del astronauta, el mantenimiento predictivo de los equipos MOXIE y las alertas de radiación.
 >
-> Veámoslo en acción: durante una salida científica a 290 metros de la base, el astronauta **Cassini (`eva-4`)** resbala en el borde de una fosa geológica natural de 4 metros de profundidad (`S2`). Su traje sufre una micro-perforación: la presión cae a `0,12 kilopascales por segundo` y su pulso sube a `148 latidos por minuto` (`S3`)."
+> Veámoslo en acción: durante una salida científica a 1,7 kilómetros de la base, un astronauta resbala en el borde de una fosa geológica natural de 4 metros de profundidad (`S3`). Su traje sufre una micro-perforación: la presión cae y su compañera **SALERNO** corre a asistirlo mientras los sensores disparan la alerta automática."
 
 ---
 
@@ -39,15 +39,15 @@
 > - Segundo, si el tiempo hacia la hipoxia es crítico, la base dispara un **pack balístico de soporte vital de 8 kilos**, cuya trayectoria se calcula con integración **Runge-Kutta de 4to orden** con gravedad y resistencia atmosférica marciana real.
 > - Tercero, despacha al rover presurizado **`rescue-1`** y al robot extractor **`rescue-bot-1`** calculando rutas A* sobre el mapa de elevación real.
 >
-> Antes de ejecutar cada movimiento, nuestro sistema **GUARDIAN** valida límites físicos deterministas —obligando a los drones y al pack balístico a mantenerse a más de 15 metros del astronauta herido— y somete la decisión a una **votación de consenso 2 de 3 entre Gemini 4 Carbon, Gemini 4 Argon y Meta Muse Wonder**.
-> **`rescue-bot-1`** desciende por la rampa norte de 11 grados, estabiliza el oxígeno de Cassini (`S5`) y lo extrae hasta el rover presurizado (`S6`)."
+> Antes de ejecutar cada movimiento, nuestro sistema **GUARDIAN** valida límites físicos duros —obligando a los drones y al pack balístico a mantenerse a más de 15 metros del astronauta herido— y somete la decisión a una **votación de tres modelos en paralelo (Modelo 1 Gemini 4 Carbon, Modelo 2 Gemini 4 Argon y Modelo 3 Meta Muse Wonder)** alrededor del orquestador.
+> **`rescue-bot-1`** desciende por la rampa norte, engancha el arnés del astronauta (`S5`) y lo extrae hasta el rover presurizado junto con SALERNO (`S6`)."
 
 ---
 
 ### `[2:30 – 3:00]` 5. Cierre *(En pantalla: Escena `S7` — Regreso a la esclusa de la base y vista de la Starship en su plataforma)*
-> "En menos de cuatro minutos de operación coordinada, Cassini ingresa a la esclusa presurizada de la base (`S7`).
+> "En minutos de operación coordinada, ambos astronautas ingresan a la cabina presurizada y emprenden el regreso a la base a través de la tormenta (`S7`).
 >
-> Datos reales de 9 fuentes de la NASA y el USGS, física determinista, 3 modelos de Machine Learning entrenados a medida, robótica con cinemática real y una arquitectura multi-agente con seguridad verificada lista para operar manos libres en Marte.
+> Datos reales de 9 fuentes de la NASA y el USGS, física real de Marte, 3 modelos de Machine Learning entrenados a medida, robótica con cinemática real y una arquitectura multi-agente con seguridad verificada lista para operar manos libres en Marte.
 > **Esto es Tango Horizon. Muchas gracias.**"
 
 ---
@@ -76,7 +76,7 @@
 >
 > While the crew works, the backend runs **in-memory BM25 RAG in under 2 milliseconds** over **NASA-STD-3001** medical standards to predict astronaut health, predictive maintenance for MOXIE life-support hardware, and radiation alerts.
 >
-> Let's watch it in action: during a survey 290 meters East of the base, astronaut **Cassini (`eva-4`)** slips down the rim of a 4-meter-deep natural geological pit (`S2`). His suit suffers a micro-puncture: suit pressure drops at `0.12 kPa per second` and his heart rate spikes to `148 bpm` (`S3`)."
+> Let's watch it in action: during a survey 1.7 kilometers from base, an astronaut slips down the rim of a 4-meter-deep natural geological pit (`S3`). The suit suffers a micro-puncture: pressure drops immediately while crewmate **SALERNO** rushes to assist and suit sensors fire an automatic alert."
 
 ---
 
@@ -86,13 +86,13 @@
 > - Second, when time-to-hypoxia is critical, the base launches an **8-kilogram ballistic life-support pack**, computed via **4th-order Runge-Kutta integration** under real Martian gravity and atmospheric drag.
 > - Third, it routes the pressurized rover **`rescue-1`** and the wheeled extraction robot **`rescue-bot-1`** over A* paths on the real elevation terrain.
 >
-> Before any physical action executes, our **GUARDIAN** layer enforces deterministic safety rules—keeping drones and ballistic pods at least 15 meters away from the injured astronaut—and requires a **2-of-3 consensus vote across Gemini 4 Carbon, Gemini 4 Argon, and Meta Muse Wonder**.
-> **`rescue-bot-1`** drives down the 11-degree north ramp, stabilizes Cassini's oxygen loop (`S5`), and extracts him to the pressurized rover (`S6`)."
+> Before any physical action executes, our **GUARDIAN** layer enforces hard safety rules—keeping drones and ballistic pods at least 15 meters away from the injured astronaut—and runs a **3-model parallel vote (Model 1 Gemini 4 Carbon, Model 2 Gemini 4 Argon, and Model 3 Meta Muse Wonder)** around the orchestrator.
+> **`rescue-bot-1`** drives down the pit ramp, hooks the harness (`S5`), and extracts the casualty into the pressurized rover alongside SALERNO (`S6`)."
 
 ---
 
 ### `[2:30 – 3:00]` 5. Closing *(On screen: Scene `S7` — Return to base airlock and the Starship on its pad)*
-> "Within minutes of coordinated autonomous operation, Cassini is safely inside the habitat airlock (`S7`).
+> "Within minutes of coordinated autonomous operation, both astronauts are safely inside the pressurized cabin heading back to base through the storm (`S7`).
 >
-> Real data from 9 NASA and USGS sources, deterministic physics, 3 custom-trained ML models, analytic inverse-kinematics robotics, and a verified multi-agent architecture built for hands-free operations on Mars.
+> Real data from 9 NASA and USGS sources, real Martian physics, 3 custom-trained ML models, analytic inverse-kinematics robotics, and a verified multi-agent architecture built for hands-free operations on Mars.
 > **This is Tango Horizon. Thank you.**"
